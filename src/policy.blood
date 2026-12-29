@@ -1,0 +1,30 @@
+namespace bloodirection
+
+@derive(Copy)
+pub struct Attempt {
+    pub idempotent: bool,
+    pub possibly_sent: bool,
+    pub body_available: bool,
+    pub response_started: bool,
+    pub budget_left: bool,
+}
+
+/// A connection failure before any upstream write can leave the request unsent.
+pub fn can_replay(a: Attempt) -> bool {
+    a.body_available && (a.idempotent || !a.possibly_sent)
+}
+
+/// The caller has already classified the failure as transient.
+pub fn should_retry(a: Attempt) -> bool {
+    a.budget_left && !a.response_started && can_replay(a)
+}
+
+@derive(Copy)
+pub struct Backend {
+    pub healthy: bool,
+    pub draining: bool,
+}
+
+pub fn eligible(backend: Backend) -> bool {
+    backend.healthy && !backend.draining
+}
