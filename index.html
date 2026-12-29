@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Bloodirection · Behavior review</title>
+<style>
+:root{--ink:#20232d;--muted:#626777;--line:#e0e1e6;--red:#b6323d;--green:#12674d;--soft:#f6f6f8;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f6f5;color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main,header>div,footer{width:min(1180px,92%);margin:auto}
+header{background:#191b25;color:white}
+header>div,.row,nav,.tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header>div{min-height:65px}
+header svg{width:31px;height:34px}
+header strong{font-size:19px;letter-spacing:-.6px}
+header span{color:#bbbcc9;border-left:1px solid #4c4e5b;padding-left:15px}
+a{color:inherit;text-underline-offset:4px}
+header a{margin-left:auto;font-size:14px}
+main{padding:38px 0 18px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(26px,4vw,39px);line-height:1.2;letter-spacing:-1.3px;margin:6px 0 9px}
+h2{font-size:20px;letter-spacing:-.4px}
+h3{font-size:16px}
+small,.muted,footer{color:var(--muted);font-size:13px}
+code,.label,.count{font:13px/1.5 var(--mono);overflow-wrap:anywhere}
+.label{font-size:11px;text-transform:uppercase;letter-spacing:1.3px;font-weight:650;color:var(--muted)}
+.right{margin-left:auto}
+.badge{display:inline-block;background:#edeef2;padding:4px 9px;border-radius:6px;font:600 12px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.green{background:#dff4ea;color:var(--green)}
+.red{background:#ffe6e7;color:var(--red)}
+.amber{background:#fff0d7;color:#874d09}
+.notice{padding:13px 17px;border-radius:9px;margin:12px 0;overflow-wrap:anywhere}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);background:white;border:1px solid var(--line);border-radius:13px;margin:26px 0 18px;padding:20px 0}
+.stats>div{padding:0 24px;border-left:1px solid var(--line)}
+.stats>div:first-child{border:0}
+.number{font-size:30px;line-height:1.3;letter-spacing:-1px;font-weight:640;font-variant-numeric:tabular-nums}
+.number span{color:#737888;font-size:19px;font-weight:400}
+button,input{font:inherit;color:inherit;border:1px solid var(--line);background:white;border-radius:7px;padding:8px 13px}
+button{cursor:pointer}
+button:hover{background:#f2f2f5}
+:focus-visible{outline:3px solid #e68088;outline-offset:2px}
+nav{border-bottom:1px solid #d3d4da;gap:26px;margin:20px 0}
+nav button{background:none;border:none;padding:12px 0;border-radius:0;font-weight:550;color:var(--muted);border-bottom:3px solid transparent}
+nav button[aria-pressed=true]{border-color:var(--red);color:var(--ink)}
+.tools{margin-bottom:16px;font-size:14px;gap:6px}
+.tools button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+input{margin-left:auto;width:260px;max-width:100%}
+.grid{display:grid;grid-template-columns:minmax(315px, .87fr) minmax(370px,1.3fr);gap:18px;align-items:start}
+.card{background:white;border:1px solid var(--line);border-radius:12px;overflow:hidden;overflow-wrap:anywhere}
+.scroll{max-height:620px;overflow-y:auto}
+.item{display:flex;align-items:center;gap:10px;width:100%;border:0;border-top:1px solid var(--line);border-radius:0;text-align:left;padding:14px 17px}
+.item:first-child{border-top:none}
+.item[aria-pressed=true]{background:#fff3f1;box-shadow:inset 4px 0 var(--red)}
+.item strong{display:block;font-size:14px}
+.item>span:first-child{min-width:0;flex:1}
+.item small{display:block;margin-top:3px}
+.item .badge{flex-shrink:0}
+.detail{padding:23px 25px}
+.detail h2{margin:5px 0}
+.detail p{margin-bottom:13px;color:var(--muted)}
+dl{margin:20px 0;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+dl>div{display:grid;grid-template-columns:66px 1fr;padding:12px 14px;border-bottom:1px solid var(--line)}
+dl>div:last-child{border:0;background:#f2f7f6}
+dt{font-weight:600}
+dd{margin:0}
+del{color:var(--red);display:block}
+.tokens{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 18px}
+.tokens code{padding:4px 8px;border-radius:5px;background:var(--soft)}
+.tokens code.hot{background:#ffe9e6;color:var(--red)}
+.entry{padding:15px 21px;border-bottom:1px solid var(--line)}
+.entry:last-child{border:0}
+.section{margin-top:18px}
+.entry p{margin-top:4px}
+.entry code{max-width:100%}
+.add{color:var(--green)}
+.drop{color:var(--red)}
+footer{margin-bottom:42px;padding-top:10px}
+[hidden]{display:none!important}
+@media(max-width:790px){
+  .stats{grid-template-columns:1fr 1fr;gap:18px 0}
+  .stats>div{padding:0 16px}.stats>div:nth-child(3){border:none}
+  .grid{grid-template-columns:1fr}.scroll{max-height:245px}
+  nav{gap:15px;font-size:14px}.detail{padding:18px}
+  input{width:100%;margin-top:6px}header span{display:none}main{padding-top:22px}
+}
+</style>
+</head>
+<body>
+<header><div>
+  <svg viewBox="0 0 32 34" fill="none" aria-hidden="true"><path d="M6 27V7m0 13c11 0 19 0 19-12" stroke="#ff787f" stroke-width="3.5"/><g fill="#ff787f"><circle cx="6" cy="6" r="4.5"/><circle cx="6" cy="28" r="4.5"/><circle cx="25" cy="6" r="4.5"/></g></svg>
+  <strong>Bloodirection</strong><span>Behavior review</span>
+  <a href="https://github.com/CyrilDesch/bloodirection/actions">GitHub Actions ↗</a>
+</div></header>
+<main>
+  <noscript>Enable JavaScript to read this local report.</noscript>
+  <div id="overview"></div>
+  <nav aria-label="Review sections" hidden>
+    <button data-tab="scenarios">Scenarios</button><button data-tab="changes">Changes</button><button data-tab="checks">Checks</button>
+  </nav>
+  <section id="scenarios" hidden>
+    <div class="tools">
+      <button data-filter="selected">In plan</button><button data-filter="all">All</button><button data-filter="changed">New or edited</button>
+      <input type="search" aria-label="Search scenarios, rules or symbols" placeholder="Search scenarios or symbols…">
+    </div>
+    <div class="grid"><div class="card scroll" id="list"></div><article class="card detail" id="detail" aria-live="polite"></article></div>
+  </section>
+  <section id="changes" hidden></section>
+  <section id="checks" hidden></section>
+</main>
+<footer>Local rendering · No analytics or third-party assets. Anyone with the complete review link can read its contents. Verify results in GitHub Actions.</footer>
+<script>
+'use strict';
+const embedded = ''; // Replaced only in the private offline artifact.
+const repo = 'https://github.com/CyrilDesch/bloodirection';
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const short = s => s.replace(/^bloodirection\./,'');
+const title = s => s.replaceAll('_',' ').toLowerCase().replace(/^./, c => c.toUpperCase());
+const badge = (text, cls='') => `<span class="badge ${cls}">${esc(text)}</span>`;
+const tags = (names, hot=[]) => `<div class="tokens">${names.map(n => `<code class="${hot.includes(n)?'hot':''}">${esc(short(n))}</code>`).join('') || '<small>None</small>'}</div>`;
+const stat = (label, value, total) => `<div><div class="label">${label}</div><div class="number">${value}${total === undefined ? '' : `<span> / ${total}</span>`}</div></div>`;
+const sample = {
+  demo:true, accepted:true, checks:{head_with_head:true,head_with_base:true,base_with_head:false},
+  changed:['select_store'], affected:['OPEN_STORE'], removed:[], unmapped:[], files:[],
+  features:{pickup:{why:'Offer pickup only at stores that can accept an order.',invariants:['OPEN_STORE']}},
+  scenarios:[
+    {name:'PICKUP_AFTER_HOURS',feature:'pickup',given:'a store that closes at 18:00',when:'a customer orders at 18:05',then:'offer pickup tomorrow',before:{then:'offer pickup today'},selected:true,causes:['select_store'],trace:['opening_hours','select_store']},
+    {name:'PICKUP_DURING_HOURS',feature:'pickup',given:'an open store',when:'a customer orders before closing',then:'offer pickup today',selected:true,always:true,causes:['select_store'],trace:['select_store']},
+    {name:'RESERVE_STOCK',feature:'pickup',given:'the last item in stock',when:'a customer confirms pickup',then:'reserve one item',selected:false,causes:[],trace:['reserve']}
+  ]
+};
+
+async function decode(value) {
+  if (!/^[\w-]{1,2000000}$/.test(value)) throw Error('Invalid report');
+  const bytes = Uint8Array.from(atob(value.replaceAll('-','+').replaceAll('_','/')), c=>c.charCodeAt(0));
+  const reader = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')).getReader();
+  const chunks = [];
+  let size = 0;
+  for (;;) {
+    const part = await reader.read();
+    if (part.done) break;
+    size += part.value.length;
+    if (size > 4000000) { await reader.cancel(); throw Error('Report too large'); }
+    chunks.push(part.value);
+  }
+  return JSON.parse(await new Blob(chunks).text());
+}
+
+function render(r) {
+  const planned = r.scenarios.filter(s=>s.selected);
+  const edited = s => s.added || s.before;
+  const info = r.demo ? 'Interactive sample' : r.pr ? `Pull request #${Number(r.pr)}` : 'Main branch';
+  const destination = r.pr ? `${repo}/pull/${Number(r.pr)}/files` : `${repo}/compare/${encodeURIComponent(r.base)}...${encodeURIComponent(r.head)}`;
+  document.title = `${info} · Bloodirection`;
+  $('#overview').innerHTML = `
+    <div class="row"><div class="label">${info}</div>
+    ${r.demo ? badge('Illustrative data','amber') : r.incomplete ? badge('Review incomplete','red') : r.accepted ? badge('✓ Local checks passed','green') : badge('Review blocked','red')}
+    ${r.demo ? '' : `<a class="right" href="${destination}">View diff ↗</a>`}</div>
+    <h1>${r.demo?'Explore a behavior review':'Behavior impact'}</h1>
+    ${r.demo?`<p class="muted">This example uses a fictional store. Open the review link in a pull request or an Actions summary for real results.</p>`:
+      `<div class="row"><code>${esc(r.base.slice(0,8))} → ${esc(r.head.slice(0,8))}</code>${r.run?`<a class="muted" href="${repo}/actions/runs/${Number(r.run)}">Run ${Number(r.run)} ↗</a>`:''}</div>`}
+    ${r.incomplete?'<div class="notice amber">The comparison did not finish. Check the run log before you merge. Only the Git file diff is available.</div>':
+    `<div class="stats">${stat('In test plan',planned.length,r.scenarios.length)}${stat('New or edited',r.scenarios.filter(edited).length)}${stat('Changed symbols',r.changed.length)}${stat('Removed checks',r.removed.length)}</div>`}
+    ${r.removed.length?`<div class="notice red">Removed checks: ${esc(r.removed.map(short).join(', '))}</div>`:''}
+    ${r.unmapped.length?`<div class="notice amber"><b>Full run required.</b> No direct scenario trace for ${esc(r.unmapped.map(short).join(', '))}.</div>`:''}`;
+
+  let scope = planned.length ? 'selected':'all';
+  let focus;
+  function select(s) {
+    focus = s;
+    document.querySelectorAll('#list button').forEach(b=>b.setAttribute('aria-pressed', String(r.scenarios[b.value]===s)));
+    if (!s) { $('#detail').textContent = 'Try another filter or search term.'; return; }
+    const feature = r.features[s.feature];
+    const reason = s.always ? 'Mandatory on every change' : s.selected ? (r.unmapped.length?'Full run':'Affected by this change') : 'No declared impact';
+    const rows = ['given','when','then'].map(k=>{
+      const prior = s.before?.[k];
+      return `<div><dt>${title(k)}</dt><dd>${prior && prior!==s[k]?`<del>${esc(prior)}</del>`:''}${esc(s[k])}</dd></div>`;
+    }).join('');
+    $('#detail').innerHTML = `<div class="row">${badge(reason,s.selected?'green':'')}<code class="right">${esc(s.name)}</code></div>
+      <h2>${esc(title(s.name))}</h2><p>${esc(feature.why)}</p>
+      <dl>${rows}</dl>
+      <div class="label">Changed dependencies &amp; checks</div>${tags(s.causes,s.causes)}
+      <div class="label">Compiler trace</div>${tags(s.trace,r.changed)}
+      <div class="label">Feature invariants</div>${tags(feature.invariants)}`;
+  }
+  function filter() {
+    const query = $('input').value.trim().toLowerCase();
+    const visible = r.scenarios.filter(s=>(scope==='all'||(scope==='selected'?s.selected:edited(s))) &&
+      [s.name,title(s.name),s.feature,s.given,s.when,s.then,...s.trace,...s.causes,...r.features[s.feature].invariants].join(' ').toLowerCase().includes(query));
+    document.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.filter===scope)));
+    $('#list').innerHTML = visible.map(s=>`<button class="item" value="${r.scenarios.indexOf(s)}">
+      <span><strong>${esc(title(s.name))}</strong><small>${esc(title(s.feature))} · ${esc(s.then)}</small></span>
+      ${s.added?badge('New','green'):s.before?badge('Edited','amber'):s.always?badge('Always'):s.selected?badge('In plan'):badge('Outside')}</button>`).join('') || '<p class="entry">No matching scenarios.</p>';
+    select(visible.includes(focus)?focus:visible[0]);
+  }
+  $('#list').onclick = e => {const b=e.target.closest('button'); if(b) select(r.scenarios[b.value]);};
+  $('input').oninput = filter;
+  document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{scope=b.dataset.filter; filter();});
+  filter();
+  $('#changes').innerHTML = `<div class="card detail"><h2>Changed symbols</h2>${tags(r.changed,r.changed)}
+    <h2>Affected checks</h2>${tags(r.affected)}</div>
+    <div class="section card"><h3 class="entry">Files · ${r.files.length}</h3>${r.files.map(([path,add,del])=>`<div class="entry row"><code>${esc(path)}</code><span class="right count add">+${esc(add)}</span><span class="count drop">−${esc(del)}</span></div>`).join('')}</div>`;
+  const matrix = [
+    ['head_with_head','Candidate × current checks','The candidate must satisfy the current policy and the local transport tests.'],
+    ['head_with_base','Candidate × previous checks','The previous compile-time checks must still pass.'],
+    ['base_with_head','Baseline × current checks','Informational. The previous version can lack a new function or fail a new assertion.']
+  ];
+  $('#checks').innerHTML = `<div class="card">${matrix.map(([k,name,help],i)=>`<div class="entry"><div class="row"><b>${name}</b>
+    <span class="right">${r.incomplete?badge('Unknown'):r.checks[k]?badge('Passed','green'):i===2?badge('Rejected · info','amber'):badge('Failed','red')}</span></div><p class="muted">${help}</p></div>`).join('')}</div>
+    <p class="muted section">The plan selects follow-up scenarios. The local review runs all current examples with a simulated transport. No staging traffic is involved.</p>`;
+  function tab(id) {
+    document.querySelectorAll('[data-tab]').forEach(b=>{
+      const active = b.dataset.tab===id;
+      b.setAttribute('aria-pressed',String(active));
+      $('#'+b.dataset.tab).hidden=!active;
+    });
+  }
+  $('nav').hidden=false;
+  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+  tab(r.incomplete?'changes':'scenarios');
+}
+async function load() {
+  try {
+    const hash = location.hash;
+    if (!embedded && hash && !hash.startsWith('#v1.')) throw Error('Unknown format');
+    render(embedded || hash ? await decode(embedded || hash.slice(4)) : sample);
+  } catch {
+    $('main').innerHTML='<h1>Cannot open this report</h1><p>Use the complete link from GitHub, or download the standalone HTML artifact from the Actions run.</p>';
+  }
+}
+window.addEventListener('hashchange',()=>location.reload());
+load();
+</script>
+</body>
+</html>
