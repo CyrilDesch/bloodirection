@@ -19,7 +19,8 @@ header svg{width:31px;height:34px}
 header strong{font-size:19px;letter-spacing:-.6px}
 header span{color:#bbbcc9;border-left:1px solid #4c4e5b;padding-left:15px}
 a{color:inherit;text-underline-offset:4px}
-header a{margin-left:auto;font-size:14px}
+header strong a{ text-decoration:none }
+header div>a{margin-left:auto;font-size:14px}
 main{padding:38px 0 18px}
 h1,h2,h3,p{margin:0}
 h1{font-size:clamp(26px,4vw,39px);line-height:1.2;letter-spacing:-1.3px;margin:6px 0 9px}
@@ -92,7 +93,7 @@ footer{margin-bottom:42px;padding-top:10px}
 <body>
 <header><div>
   <svg viewBox="0 0 32 34" fill="none" aria-hidden="true"><path d="M6 27V7m0 13c11 0 19 0 19-12" stroke="#ff787f" stroke-width="3.5"/><g fill="#ff787f"><circle cx="6" cy="6" r="4.5"/><circle cx="6" cy="28" r="4.5"/><circle cx="25" cy="6" r="4.5"/></g></svg>
-  <strong>Bloodirection</strong><span>Behavior review</span>
+  <strong><a href="https://cyrildesch.github.io/bloodirection/">Bloodirection</a></strong><span>Behavior review</span>
   <a href="https://github.com/CyrilDesch/bloodirection/actions">GitHub Actions ↗</a>
 </div></header>
 <main>
@@ -111,10 +112,10 @@ footer{margin-bottom:42px;padding-top:10px}
   <section id="changes" hidden></section>
   <section id="checks" hidden></section>
 </main>
-<footer>Local rendering · No analytics or third-party assets. Anyone with the complete review link can read its contents. Verify results in GitHub Actions.</footer>
+<footer>Bloodirection · Local checks use a simulated transport. <a href="https://github.com/CyrilDesch/bloodirection">View the repository ↗</a></footer>
 <script>
 'use strict';
-const embedded = ''; // Replaced only in the private offline artifact.
+const embedded = 'H4sIAAAAAAACE-1abW_iOBD-K5E_5yivbeFbus3tVtcCCvROqxWKHHtCfBvsnO2QRav-95MTSFkCKFzb692Kb_GMX8Z-HmY8Y74jEgH5qtDgO4oAUz9jOvLNFxpomYK9JQ2wgo3UfG_3DXGs4MlGEhZiCRQNvsxslPIFTpK8hYJYCMokEM0Eb7h_-aGQvpO3kL1fO8VyDrqq_UYizOdQURzoT5lKsCYRmtkIhyEQvc-i29EfQ3_s3T043ufKFLlyMnWGtzd7lJ5zd2Rorj009pPr3E8_VcT3zmTqP44nU891Hqra0WTqj53PD-5wul_puc5tRfNwN5ncDT_6N6PbqiHD0eH1xo43vXPufc8d31dHjl3vwRnuM2Xsub-63sGTMUZWpZOxO5z6N4-3H93qjI_DidFu9j6zUUGFPXgeoNb7wPwmdD9z5yTuHDjeHUrtqnGoQfohZnEq4bBr2VUojaU2_AwB61RC7l-lSDXjc_OZRSs0QL8BJJaWOAwZsQS3dARWItkCy5WVRSwGi2mLYG4pkEuwOGSWhL9SUFo1kI0YX2LJMNfK0D9nILJRSYvijGa5U05ivHpe1wMiliDN0lwx4Npab1BZxqWLVFs0TWJGsLHXwlYmmQZLSCvfVyFTQASnlgSVCK6gatBw5N8-ju_vPjhTF9loNHR9z52MR8OJaZYorSnluR9Gv7semj092UgR4FgyYeb5jjheABqgCiXWZ4sG5cnaaM6WwNEAbY5RAqYr29jNabBuIhtlUd4Lb87TwlKyJShkI12oFHBqabGNCbIRjjO8UpsgqCBeR5OijSl9bmiJCdT2SzeYfAVOK3KI2ZwFMRxmGMGpAlV7oQNe4x_93tY2PNklRrtOsg5EVGLGGZ-_FKX16C2U8kvJ_xOm49HmAIi1UfoxCNYCSWT8DFDdi8QL8fkxoJ4Oz-YXVQshCTqV3Oo1O6XzN6AVw38CoA5gcezSUhenncvUFlBFwD01HFXisW1xwX9hFBaJ0Ea-RtG2KMRsCXJlpZyA1JjxPYi2S0QxFzoCmSP7lmHM0RoWia6N9vHrFcHcL4-yLk0ikcbUl6Dl6tU4dPTWfHwPVdZUbpz_Jm8MD8z9TQHX7-elf1KavCiXOOBe1unYW3DkVL9yZsnrOZO9WfapBNlNrt-PJHaZB1o4zictUkWgz_QhsVBQ5FMmicRxOebMotNZdLywciqTdion70mkIKVz0JZKfohQ9e80ZwbV3NbRatmpBNopEL4rgQQ1bbzELMbFaZ5J9FYkOloYPjmebZWDX8ygBOQC8xddeM58ef2wdbDifypZdl9c3tPlbGbkItsuvpxp9FY0Ov7cdjKVfnz3-88wSWRnZ_SmLDr23ntytr7z7lqDRUeL6q-QsJ8p8_rJ-9HX9XqcmRV_nzEpcbMXYtKn_W6Ldpthl_Z617TTvwZyddW-DALS63abzXYLFX_DMYV8ApgG7TZtkvAKh0GX9EknhB5p0g7tBM029K8D3DWLhyzON_YFNeZMR2lwkQn5NYxFpi4kLBlkjdUiRjZqdS6RjZpoZhdd2ZyL3PxWKTblige3sTC4XfeQjdrtXB5AhJdMSNUgqRnR65dDKBCmmOAbVatZqhIpAtjI-9fIRpe5vLDKLGH6XuUyJcnF5pm9kZ-nWebZ4G29r_On8U2v9nMvo2ioKDejVc6thYjVBWVhuLHR6DpbuiTGfK276j7PluskJELqxuJP85hy2dmvzRded2nudFEcJyoSenvxXq7PILhgnMK3RqRziNrddjF4ZqNEokHLRjLlaNBr9y4vO91-67pjI0wIJOWv9-lveUc1ytslAAA'; // The generated page includes the report for this revision.
 const repo = 'https://github.com/CyrilDesch/bloodirection';
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -123,16 +124,6 @@ const title = s => s.replaceAll('_',' ').toLowerCase().replace(/^./, c => c.toUp
 const badge = (text, cls='') => `<span class="badge ${cls}">${esc(text)}</span>`;
 const tags = (names, hot=[]) => `<div class="tokens">${names.map(n => `<code class="${hot.includes(n)?'hot':''}">${esc(short(n))}</code>`).join('') || '<small>None</small>'}</div>`;
 const stat = (label, value, total) => `<div><div class="label">${label}</div><div class="number">${value}${total === undefined ? '' : `<span> / ${total}</span>`}</div></div>`;
-const sample = {
-  demo:true, accepted:true, checks:{head_with_head:true,head_with_base:true,base_with_head:false},
-  changed:['select_store'], affected:['OPEN_STORE'], removed:[], unmapped:[], files:[],
-  features:{pickup:{why:'Offer pickup only at stores that can accept an order.',invariants:['OPEN_STORE']}},
-  scenarios:[
-    {name:'PICKUP_AFTER_HOURS',feature:'pickup',given:'a store that closes at 18:00',when:'a customer orders at 18:05',then:'offer pickup tomorrow',before:{then:'offer pickup today'},selected:true,causes:['select_store'],trace:['opening_hours','select_store']},
-    {name:'PICKUP_DURING_HOURS',feature:'pickup',given:'an open store',when:'a customer orders before closing',then:'offer pickup today',selected:true,always:true,causes:['select_store'],trace:['select_store']},
-    {name:'RESERVE_STOCK',feature:'pickup',given:'the last item in stock',when:'a customer confirms pickup',then:'reserve one item',selected:false,causes:[],trace:['reserve']}
-  ]
-};
 
 async function decode(value) {
   if (!/^[\w-]{1,2000000}$/.test(value)) throw Error('Invalid report');
@@ -150,25 +141,37 @@ async function decode(value) {
   return JSON.parse(await new Blob(chunks).text());
 }
 
-function render(r) {
+function render(r, catalog) {
   const planned = r.scenarios.filter(s=>s.selected);
   const edited = s => s.added || s.before;
-  const info = r.demo ? 'Interactive sample' : r.pr ? `Pull request #${Number(r.pr)}` : 'Main branch';
+  const info = r.pr ? `Pull request #${Number(r.pr)}${catalog?' · Preview':''}` : 'Main branch';
+  const features = Object.values(r.features || {});
+  const stats = catalog ? [
+    stat('Features',features.length),
+    stat('Invariants',new Set(features.flatMap(f=>f.invariants)).size),
+    stat('Scenarios',r.scenarios.length),
+    stat('Always required',r.scenarios.filter(s=>s.always).length),
+  ] : [
+    stat('In test plan',planned.length,r.scenarios.length),
+    stat('New or edited',r.scenarios.filter(edited).length),
+    stat('Changed symbols',r.changed.length),
+    stat('Removed checks',r.removed.length),
+  ];
   const destination = r.pr ? `${repo}/pull/${Number(r.pr)}/files` : `${repo}/compare/${encodeURIComponent(r.base)}...${encodeURIComponent(r.head)}`;
   document.title = `${info} · Bloodirection`;
   $('#overview').innerHTML = `
     <div class="row"><div class="label">${info}</div>
-    ${r.demo ? badge('Illustrative data','amber') : r.incomplete ? badge('Review incomplete','red') : r.accepted ? badge('✓ Local checks passed','green') : badge('Review blocked','red')}
-    ${r.demo ? '' : `<a class="right" href="${destination}">View diff ↗</a>`}</div>
-    <h1>${r.demo?'Explore a behavior review':'Behavior impact'}</h1>
-    ${r.demo?`<p class="muted">This example uses a fictional store. Open the review link in a pull request or an Actions summary for real results.</p>`:
-      `<div class="row"><code>${esc(r.base.slice(0,8))} → ${esc(r.head.slice(0,8))}</code>${r.run?`<a class="muted" href="${repo}/actions/runs/${Number(r.run)}">Run ${Number(r.run)} ↗</a>`:''}</div>`}
+    ${r.incomplete ? badge('Review incomplete','red') : r.accepted ? badge('✓ Local checks passed','green') : badge('Review blocked','red')}
+    <a class="right" href="${destination}">View diff ↗</a></div>
+    <h1>${catalog?'Proxy behavior catalog':'Behavior impact'}</h1>
+    ${catalog?'<p>Explore how Bloodirection routes a request and when it can safely retry on the standby.</p>':''}
+    <div class="row"><code>${esc(r.base.slice(0,8))} → ${esc(r.head.slice(0,8))}</code>${r.run?`<a class="muted" href="${repo}/actions/runs/${Number(r.run)}">Run ${Number(r.run)} ↗</a>`:''}</div>
     ${r.incomplete?'<div class="notice amber">The comparison did not finish. Check the run log before you merge. Only the Git file diff is available.</div>':
-    `<div class="stats">${stat('In test plan',planned.length,r.scenarios.length)}${stat('New or edited',r.scenarios.filter(edited).length)}${stat('Changed symbols',r.changed.length)}${stat('Removed checks',r.removed.length)}</div>`}
+    `<div class="stats">${stats.join('')}</div>`}
     ${r.removed.length?`<div class="notice red">Removed checks: ${esc(r.removed.map(short).join(', '))}</div>`:''}
     ${r.unmapped.length?`<div class="notice amber"><b>Full run required.</b> No direct scenario trace for ${esc(r.unmapped.map(short).join(', '))}.</div>`:''}`;
 
-  let scope = planned.length ? 'selected':'all';
+  let scope = catalog || !planned.length ? 'all':'selected';
   let focus;
   function select(s) {
     focus = s;
@@ -226,8 +229,8 @@ function render(r) {
 async function load() {
   try {
     const hash = location.hash;
-    if (!embedded && hash && !hash.startsWith('#v1.')) throw Error('Unknown format');
-    render(embedded || hash ? await decode(embedded || hash.slice(4)) : sample);
+    if (hash && !hash.startsWith('#v1.')) throw Error('Unknown format');
+    render(await decode(hash ? hash.slice(4) : embedded), !hash && location.protocol === 'https:');
   } catch {
     $('main').innerHTML='<h1>Cannot open this report</h1><p>Use the complete link from GitHub, or download the standalone HTML artifact from the Actions run.</p>';
   }
