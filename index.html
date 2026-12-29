@@ -75,6 +75,16 @@ del{color:var(--red);display:block}
 .entry{padding:15px 21px;border-bottom:1px solid var(--line)}
 .entry:last-child{border:0}
 .section{margin-top:18px}
+.policy{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px;align-items:start}
+.policy .entry:last-child{border-bottom:none}
+.policy h3{font-size:19px}
+summary{cursor:pointer}
+summary::marker{color:var(--muted)}
+summary .badge{float:right;margin-left:8px}
+.matrix{overflow:auto;margin-top:12px}
+table{border-collapse:collapse;width:100%;font-size:13px;text-align:left}
+td,th{padding:7px 10px;border-bottom:1px solid var(--line)}
+th{background:var(--soft);font-weight:550}
 .entry p{margin-top:4px}
 .entry code{max-width:100%}
 .add{color:var(--green)}
@@ -112,10 +122,10 @@ footer{margin-bottom:42px;padding-top:10px}
   <section id="changes" hidden></section>
   <section id="checks" hidden></section>
 </main>
-<footer>Bloodirection · Local checks use a simulated transport. <a href="https://github.com/CyrilDesch/bloodirection">View the repository ↗</a></footer>
+<footer>Bloodirection · <a href="https://github.com/CyrilDesch/bloodirection">View the repository ↗</a></footer>
 <script>
 'use strict';
-const embedded = 'H4sIAAAAAAACE-1abW_iOBD-K5E_5yivbeFbus3tVtcCCvROqxWKHHtCfBvsnO2QRav-95MTSFkCKFzb692Kb_GMX8Z-HmY8Y74jEgH5qtDgO4oAUz9jOvLNFxpomYK9JQ2wgo3UfG_3DXGs4MlGEhZiCRQNvsxslPIFTpK8hYJYCMokEM0Eb7h_-aGQvpO3kL1fO8VyDrqq_UYizOdQURzoT5lKsCYRmtkIhyEQvc-i29EfQ3_s3T043ufKFLlyMnWGtzd7lJ5zd2Rorj009pPr3E8_VcT3zmTqP44nU891Hqra0WTqj53PD-5wul_puc5tRfNwN5ncDT_6N6PbqiHD0eH1xo43vXPufc8d31dHjl3vwRnuM2Xsub-63sGTMUZWpZOxO5z6N4-3H93qjI_DidFu9j6zUUGFPXgeoNb7wPwmdD9z5yTuHDjeHUrtqnGoQfohZnEq4bBr2VUojaU2_AwB61RC7l-lSDXjc_OZRSs0QL8BJJaWOAwZsQS3dARWItkCy5WVRSwGi2mLYG4pkEuwOGSWhL9SUFo1kI0YX2LJMNfK0D9nILJRSYvijGa5U05ivHpe1wMiliDN0lwx4Npab1BZxqWLVFs0TWJGsLHXwlYmmQZLSCvfVyFTQASnlgSVCK6gatBw5N8-ju_vPjhTF9loNHR9z52MR8OJaZYorSnluR9Gv7semj092UgR4FgyYeb5jjheABqgCiXWZ4sG5cnaaM6WwNEAbY5RAqYr29jNabBuIhtlUd4Lb87TwlKyJShkI12oFHBqabGNCbIRjjO8UpsgqCBeR5OijSl9bmiJCdT2SzeYfAVOK3KI2ZwFMRxmGMGpAlV7oQNe4x_93tY2PNklRrtOsg5EVGLGGZ-_FKX16C2U8kvJ_xOm49HmAIi1UfoxCNYCSWT8DFDdi8QL8fkxoJ4Oz-YXVQshCTqV3Oo1O6XzN6AVw38CoA5gcezSUhenncvUFlBFwD01HFXisW1xwX9hFBaJ0Ea-RtG2KMRsCXJlpZyA1JjxPYi2S0QxFzoCmSP7lmHM0RoWia6N9vHrFcHcL4-yLk0ikcbUl6Dl6tU4dPTWfHwPVdZUbpz_Jm8MD8z9TQHX7-elf1KavCiXOOBe1unYW3DkVL9yZsnrOZO9WfapBNlNrt-PJHaZB1o4zictUkWgz_QhsVBQ5FMmicRxOebMotNZdLywciqTdion70mkIKVz0JZKfohQ9e80ZwbV3NbRatmpBNopEL4rgQQ1bbzELMbFaZ5J9FYkOloYPjmebZWDX8ygBOQC8xddeM58ef2wdbDifypZdl9c3tPlbGbkItsuvpxp9FY0Ov7cdjKVfnz3-88wSWRnZ_SmLDr23ntytr7z7lqDRUeL6q-QsJ8p8_rJ-9HX9XqcmRV_nzEpcbMXYtKn_W6Ldpthl_Z617TTvwZyddW-DALS63abzXYLFX_DMYV8ApgG7TZtkvAKh0GX9EknhB5p0g7tBM029K8D3DWLhyzON_YFNeZMR2lwkQn5NYxFpi4kLBlkjdUiRjZqdS6RjZpoZhdd2ZyL3PxWKTblige3sTC4XfeQjdrtXB5AhJdMSNUgqRnR65dDKBCmmOAbVatZqhIpAtjI-9fIRpe5vLDKLGH6XuUyJcnF5pm9kZ-nWebZ4G29r_On8U2v9nMvo2ioKDejVc6thYjVBWVhuLHR6DpbuiTGfK276j7PluskJELqxuJP85hy2dmvzRded2nudFEcJyoSenvxXq7PILhgnMK3RqRziNrddjF4ZqNEokHLRjLlaNBr9y4vO91-67pjI0wIJOWv9-lveUc1ytslAAA'; // The generated page includes the report for this revision.
+const embedded = 'H4sIAAAAAAACE82YUW_aMBSF_0p0n6OKdrCWvNESTZUmqGg7aapQ5NgX8GrsKHbYItT_PgVKKQmMQeLAaxL7fvfk-ujIc3jlkoEHUax-ITXgQpwI1OC9zEGSKYIHvX7QfX74fn_XefLBBZ2Eiy890BOVCBbEaOIUXDAxoQjeC4RCKcZjpIYredExBqdRtvPmc0pkEGMkSFp4tbHx0IXfkxQ86DhCaeNka1KHEulMOEOHODqhFLUeJcKJSDpFaS7ABfwTLShHRGh8cz-66ff8YOA_PvR7jyfqZhfZ7XP3m_90Zkz97s_zIhr4d_0f_uC0UCZOPjN1B5373gYRCj7mocDdNLeEvqJkhZIfKwsaDF1gakq41ODNN3vOTuuMiAQXrzjDaaQMytVSFyKlNQ9FGujPT0PF0oDMCBckq7h6HKOOlNQYaENig2z9fcLGaAKBo_WPgSkxdLJwjPUEL8ZmmClUN9Xyz2xA1cKS1d0vUM58atZrC2NRrjxilWRLgLLjdQqaok4rH7JNU2awTsC2Z6AOJnovUbFR5SJNyXNYAWNRtjxiHWT_N2s5smo9rTzxXikrcbjtnCUNbvtYnoBtj4aWiSocw_pJDxu_f_At9z6z4GYN6vDcVgmK3dhmC7F0ajsEzHposwVzVGarAsZSZLOEdnxi2wpkJ7CVO3JWAlodJCewJxsBrAp3shK4jjx0NgLWsd5kI1pVY00WolTOmbIrstV12eYV2ASJMNmt8bv4LCZccjne1m6ur91LizzLi79dGyxbOqZ0fuXuysM3F8axSqLFdpmwM665kuABbbRGhLZZu3nJmo1Rk7VaN-xL-wbp9fXV1zCkrWaz0bi6hLe_eQm8qwYYAAA'; // The generated page includes the report for this revision.
 const repo = 'https://github.com/CyrilDesch/bloodirection';
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -141,17 +151,59 @@ async function decode(value) {
   return JSON.parse(await new Blob(chunks).text());
 }
 
-function render(r, catalog) {
+function inputTable(rows) {
+  const fields = Object.keys(rows[0].values);
+  return `<div class="matrix"><table><thead><tr>${fields.map(k=>`<th>${esc(title(k))}</th>`).join('')}</tr></thead>
+    <tbody>${rows.map(row=>`<tr>${fields.map(k=>`<td>${row.values[k]?'Yes':'No'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+
+function policy(subject, rules, inputs) {
+  const names = {should_retry:'Retry a request', eligible:'Select a backend'};
+  const missing = inputs.filter(row=>!row.matches.length);
+  const coverage = inputs.length ? badge(`${inputs.length-missing.length}/${inputs.length} inputs`,missing.length?'amber':'green') : '';
+  return `<article class="card"><div class="entry"><div class="row"><h3>${esc(names[subject] || title(subject))}</h3>
+    <span class="right">${coverage}</span></div><code>${esc(subject)}</code></div>
+    ${rules.map(rule=>{
+      const rows = inputs.filter(row=>row.matches.includes(rule.name));
+      const result = rule.needs ? 'Service bound' : `Returns ${rule.expect}`;
+      return `<details class="entry"><summary>${badge(result)}<b>${esc(title(rule.name))}</b></summary>
+        <p><code>${esc(rule.name)}</code></p>${rule.why?`<p>${esc(rule.why)}</p>`:''}
+        ${rule.needs?`<p>Required services</p>${tags(rule.needs)}`:`<p>Inputs that require this result</p>${inputTable(rows)}`}
+        <p class="label section">Compiler trace</p>${tags(rule.trace)}</details>`;
+    }).join('')}
+    ${missing.length?`<details class="entry"><summary>${badge(missing.length,'amber')}Inputs without a decision</summary>${inputTable(missing)}</details>`:''}
+    </article>`;
+}
+
+function renderProject(p) {
+  const subjects = new Set([...Object.keys(p.domains), ...p.rules.map(rule=>rule.subject)]);
+  const inputs = Object.values(p.domains).flat();
+  const scenarios = p.groups.flatMap(group=>group.scenarios);
+  const revision = encodeURIComponent(p.revision);
+  document.title = 'Bloodirection · Project overview';
+  $('header span').textContent = 'Project overview';
+  $('main').innerHTML = `
+    <div class="row"><span class="label">Main</span><a href="${repo}/commit/${revision}"><code>${esc(p.revision.slice(0,8))}</code></a>
+      ${badge('✓ Policy checks passed','green')}<a class="right" href="${repo}/tree/${revision}">Browse source ↗</a></div>
+    <h1>Proxy behavior</h1>
+    <p>Bloodirection decides which backends can accept traffic and when a request can safely run again.</p>
+    <div class="stats">${stat('Decisions',p.rules.length)}${stat('Inputs covered',inputs.filter(i=>i.matches.length).length,inputs.length)}${stat('Features',p.groups.length)}${stat('Scenarios',scenarios.length)}</div>
+    <div class="row"><h2>Decisions</h2><a class="right muted" href="${repo}/blob/${revision}/decisions.cue">decisions.cue ↗</a></div>
+    <p class="muted">Expand a decision to see the inputs that the compiler checked. Each input counts once per function.</p>
+    <section class="policy section">${[...subjects].map(s=>policy(s,p.rules.filter(r=>r.subject===s),p.domains[s] || [])).join('')}</section>
+    <h2 class="section">Features and scenarios</h2>
+    ${scenarios.length?'<p class="muted">Scenario tests use a simulated transport.</p>':'<p class="muted">This revision defines policy checks only. It has no BDD scenarios.</p>'}
+    ${p.groups.map(group=>`<article class="card section"><div class="entry"><h3>${esc(title(group.name))}</h3><p>${esc(group.why)}</p>${tags(group.invariants)}</div>
+      ${group.scenarios.map(s=>`<details class="entry"><summary>${s.always?badge('Always required'):''}<b>${esc(title(s.name))}</b> · ${esc(s.then)}</summary>
+        <dl>${['given','when','then'].map(k=>`<div><dt>${title(k)}</dt><dd>${esc(s[k])}</dd></div>`).join('')}</dl>
+        <div class="label">Compiler trace</div>${tags(s.trace)}</details>`).join('')}</article>`).join('')}`;
+}
+
+function renderReview(r) {
   const planned = r.scenarios.filter(s=>s.selected);
   const edited = s => s.added || s.before;
-  const info = r.pr ? `Pull request #${Number(r.pr)}${catalog?' · Preview':''}` : 'Main branch';
-  const features = Object.values(r.features || {});
-  const stats = catalog ? [
-    stat('Features',features.length),
-    stat('Invariants',new Set(features.flatMap(f=>f.invariants)).size),
-    stat('Scenarios',r.scenarios.length),
-    stat('Always required',r.scenarios.filter(s=>s.always).length),
-  ] : [
+  const info = r.pr ? `Pull request #${Number(r.pr)}` : 'Revision comparison';
+  const stats = [
     stat('In test plan',planned.length,r.scenarios.length),
     stat('New or edited',r.scenarios.filter(edited).length),
     stat('Changed symbols',r.changed.length),
@@ -163,15 +215,14 @@ function render(r, catalog) {
     <div class="row"><div class="label">${info}</div>
     ${r.incomplete ? badge('Review incomplete','red') : r.accepted ? badge('✓ Local checks passed','green') : badge('Review blocked','red')}
     <a class="right" href="${destination}">View diff ↗</a></div>
-    <h1>${catalog?'Proxy behavior catalog':'Behavior impact'}</h1>
-    ${catalog?'<p>Explore how Bloodirection routes a request and when it can safely retry on the standby.</p>':''}
+    <h1>Behavior impact</h1>
     <div class="row"><code>${esc(r.base.slice(0,8))} → ${esc(r.head.slice(0,8))}</code>${r.run?`<a class="muted" href="${repo}/actions/runs/${Number(r.run)}">Run ${Number(r.run)} ↗</a>`:''}</div>
     ${r.incomplete?'<div class="notice amber">The comparison did not finish. Check the run log before you merge. Only the Git file diff is available.</div>':
     `<div class="stats">${stats.join('')}</div>`}
     ${r.removed.length?`<div class="notice red">Removed checks: ${esc(r.removed.map(short).join(', '))}</div>`:''}
     ${r.unmapped.length?`<div class="notice amber"><b>Full run required.</b> No direct scenario trace for ${esc(r.unmapped.map(short).join(', '))}.</div>`:''}`;
 
-  let scope = catalog || !planned.length ? 'all':'selected';
+  let scope = planned.length ? 'selected':'all';
   let focus;
   function select(s) {
     focus = s;
@@ -230,7 +281,9 @@ async function load() {
   try {
     const hash = location.hash;
     if (hash && !hash.startsWith('#v1.')) throw Error('Unknown format');
-    render(await decode(hash ? hash.slice(4) : embedded), !hash && location.protocol === 'https:');
+    const data = await decode(hash ? hash.slice(4) : embedded);
+    if (!hash && data.kind === 'project') renderProject(data);
+    else renderReview(data);
   } catch {
     $('main').innerHTML='<h1>Cannot open this report</h1><p>Use the complete link from GitHub, or download the standalone HTML artifact from the Actions run.</p>';
   }
