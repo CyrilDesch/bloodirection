@@ -1,0 +1,1 @@
+Package { name: "examples", entry: "examples.main", caps: [.Env, .Stdio], deps: [Dep { name: "library", caps: [] }] }

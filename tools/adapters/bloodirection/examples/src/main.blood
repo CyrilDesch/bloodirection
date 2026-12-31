@@ -1,0 +1,63 @@
+namespace examples
+
+@derive(Copy, std.Json)
+struct Failure {
+    idempotent: bool, possibly_sent: bool, body_available: bool,
+    response_started: bool, budget_left: bool, transient: bool,
+}
+
+@derive(std.Json)
+struct Input { primary: str, standby: str, fresh: str, failure: Option<Failure> }
+
+@derive(std.Json)
+struct Output { action: str, result: str, sends: u64 }
+
+struct Transport { first: bloodirection.Exchange, sends: u64 = 0 }
+
+fn backend(state: str) -> bloodirection.Backend {
+    assert state == "ready" || state == "down" || state == "draining"
+    bloodirection.Backend { healthy: state != "down", draining: state == "draining" }
+}
+
+fn name(action: bloodirection.Action) -> str {
+    match action {
+        .Primary => "Primary",
+        .Standby => "Standby",
+        .Unavailable => "Unavailable",
+        .BadGateway => "BadGateway",
+        .Abort => "Abort",
+        .Complete => "Complete",
+    }
+}
+
+fn observe(input: Input) -> Output {
+    let primary = backend(input.primary)
+    let standby = backend(input.standby)
+    let action = bloodirection.start(primary, standby)
+    let first = bloodirection.Exchange.Complete
+    if input.failure is .Some(f) {
+        let attempt = bloodirection.Attempt {
+            idempotent: f.idempotent, possibly_sent: f.possibly_sent, body_available: f.body_available,
+            response_started: f.response_started, budget_left: f.budget_left,
+        }
+        let fresh = backend(input.fresh)
+        action = bloodirection.after_failure(action, attempt, f.transient, fresh)
+        first = bloodirection.Exchange.Failed { attempt, transient: f.transient, standby: fresh }
+    }
+    let transport = Transport { first }
+    let result = bloodirection.dispatch(primary, standby, mut transport) { mut t, target =>
+        let previous = t.sends
+        assert previous < 10
+        t.sends = previous * 10 + if target == bloodirection.Target.Primary { 1 } else { 2 }
+        if previous == 0 { t.first } else { bloodirection.Exchange.Complete }
+    }
+    Output { action: name(action), result: name(result), sends: transport.sends }
+}
+
+pub fn main() needs { std.sys.Env, std.sys.Stdio } fails { std.sys.IoError, std.json.Bad } {
+    for arg in std.os.args() {
+        let input: Input = std.json.decode(arg)?
+        let output = std.json.encode(observe(input))
+        std.sys.Stdio.write_out("$output\n")?
+    }
+}

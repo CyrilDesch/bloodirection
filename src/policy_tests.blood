@@ -1,0 +1,7 @@
+namespace bloodirection
+
+test "a partial response prevents replay even when the body can be sent again" {
+    let partial = Attempt { idempotent: true, possibly_sent: true, body_available: true, response_started: true, budget_left: true }
+    assert can_replay(partial)
+    assert !should_retry(partial)
+}

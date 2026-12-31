@@ -1,0 +1,14 @@
+namespace predicates
+
+@derive(std.Json)
+struct Input { reserved: bool }
+
+pub fn main() needs { std.sys.Env, std.sys.Stdio } fails { std.sys.IoError, std.json.Bad } {
+    let args = std.os.args()
+    for i in 0..(args.len() / 2) {
+        assert args[i * 2] == "extend"
+        let input: Input = std.json.decode(args[i * 2 + 1])?
+        let value = library.extend(library.CopyState { reserved: input.reserved })
+        std.sys.Stdio.write_out("$value\n")?
+    }
+}

@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Bloodirection · Code review</title>
+<style>
+:root{color-scheme:light dark;--bg:#fff;--ink:#1f2328;--muted:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--hover:#818b981f;--blue:#0969da;--sky:#ddf4ff;--green:#1a7f37;--mint:#dafbe1;--red:#cf222e;--rose:#ffebe9;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1117;--ink:#f0f6fc;--muted:#9198a1;--line:#3d444d;--soft:#151b23;--hover:#656c7633;--blue:#4493f8;--sky:#121d2f;--green:#3fb950;--mint:#12261e;--red:#f85149;--rose:#331b20}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+[hidden]{display:none!important}
+svg{display:inline-block;flex:none;vertical-align:text-bottom}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none;padding:0}
+a,summary,.link{color:var(--blue);text-decoration:none;text-underline-offset:3px}
+a:hover,.link:hover,summary:hover{text-decoration:underline}
+.button,input[type=search]{border-radius:6px;border:1px solid var(--line);padding:5px 12px;min-height:32px;background:var(--bg)}
+.button{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--soft);color:var(--ink);font-weight:500;box-shadow:0 1px 0 #1f23280a;white-space:nowrap}
+.button:hover{background:var(--hover);text-decoration:none}
+header{background:var(--soft);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;min-height:64px;padding:12px 24px}
+header a{color:inherit}
+header .mark{background:var(--ink);color:var(--bg);border-radius:50%;padding:6px;margin-right:4px}
+header .button{margin-left:auto;font-size:13px}
+header span,small,footer,.meta,.muted{color:var(--muted)}
+main,footer{max-width:1280px;margin:auto;overflow-wrap:anywhere;padding:24px 32px}
+footer{font-size:12px;text-align:center;padding-bottom:40px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(24px,3.2vw,32px);font-weight:400;line-height:1.25;letter-spacing:-.5px;text-wrap:balance}
+h1 a{color:var(--muted);font-weight:300}
+h2,h3{font-size:14px;font-weight:600}
+p{margin:8px 0}
+code,pre{font:13px/1.55 var(--mono);tab-size:4}
+p code,summary code{background:var(--hover);border-radius:4px;padding:2px 4px}
+summary{cursor:pointer;font-size:13px;font-weight:500}
+summary::marker{color:var(--muted)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.meta,.refs,.status,.stats,.tabs,.tabs button,.bar,.toolbar,.check{display:flex;align-items:center;gap:8px}
+.meta{flex-wrap:wrap;margin:10px 0 20px;gap:8px 12px}
+.refs{min-width:0;flex-wrap:wrap;font-size:13px}
+.ref{font:12px/20px var(--mono);padding:0 7px;background:var(--sky);color:var(--blue);border-radius:6px}
+.status{background:#1f883d;color:white;font-weight:500;border-radius:24px;padding:5px 12px;gap:5px}
+.status.blocked{background:#cf222e}.status.incomplete{background:#59636e}
+.tabs{border-bottom:1px solid var(--line);gap:0;margin-bottom:24px}
+.tabs button{padding:9px 16px;margin-bottom:-1px;border:1px solid transparent;border-bottom-color:var(--line);border-radius:6px 6px 0 0;white-space:nowrap}
+.tabs button:hover{background:var(--soft)}
+.tabs button[aria-selected=true]{background:var(--bg);border-color:var(--line);border-bottom-color:var(--bg);font-weight:600}
+.tabs svg{color:var(--muted)}
+.count{font-size:12px;font-weight:500;min-width:20px;line-height:20px;padding:0 6px;text-align:center;background:var(--hover);border-radius:20px}
+.stats{margin-left:auto;font-size:12px;font-weight:600;gap:5px}
+.stats i{width:8px;height:10px;background:var(--line);margin-left:-3px}
+.stats i:first-of-type{margin-left:3px}.stats i.add{background:#2da44e}.stats i.drop{background:#cf222e}
+.layout{display:flex;align-items:flex-start;gap:32px}
+.timeline{flex:1;min-width:0}
+#rail{width:258px;flex:none;font-size:13px}
+#rail:empty{display:none}
+#rail h2{font-size:13px;margin:0 0 12px}
+#rail section{padding:6px 0 18px}
+#rail section+section{border-top:1px solid var(--line);padding-top:16px}
+.check{margin:8px 0}.check svg{align-self:flex-start;margin-top:2px}
+#rail .link{margin-top:4px}
+.jump{display:flex;gap:8px;text-align:left;padding:6px 0;color:var(--muted);width:100%}
+.jump:hover{color:var(--blue)}.jump svg{margin-top:2px}
+.ok,.add{color:var(--green)}
+.bad,.drop,del{color:var(--red)}
+.alert{border-left:3px solid var(--red);padding:6px 14px;background:var(--rose);margin:12px 0}
+.file,.note,.extra{border:1px solid var(--line);border-radius:6px;background:var(--bg);margin:0 0 16px}
+.file{overflow:hidden}
+.file>summary,.extra>summary,.bar,.note>h3{padding:10px 16px;background:var(--soft);color:var(--ink);border-radius:5px 5px 0 0;font-weight:600}
+.file>summary code{font-weight:600;background:none}
+.file>summary span{margin-left:10px;font:12px var(--mono)}
+.file[open]>summary,.extra[open]>summary,.bar,.note>h3{border-bottom:1px solid var(--line)}
+.toolbar{margin-bottom:16px;flex-wrap:wrap}.toolbar input{flex:1;min-width:140px;max-width:360px}.toolbar .button{margin-left:auto}
+.patch,pre,.matrix{overflow:auto;margin:0}
+.patch code{display:block;width:max-content;min-width:100%;white-space:pre;font-size:12px;line-height:20px}
+.line{display:block;padding-right:16px}
+.line i{display:inline-block;width:5ch;text-align:right;padding-right:1ch;color:var(--muted);font:12px/20px var(--mono);user-select:none}
+.line i+i{margin-right:1ch}.line.plus{background:var(--mint)}.line.minus{background:var(--rose)}
+.plus i,.minus i{background:var(--hover)}.line.hunk{color:var(--muted);background:var(--sky);padding:4px 14px}
+.timeline{position:relative;padding-left:56px;display:flow-root}
+.timeline:before{content:'';position:absolute;left:19px;top:12px;bottom:34px;width:2px;background:var(--line)}
+.note{position:relative;scroll-margin:16px;padding-bottom:4px}
+.badge{display:flex;align-items:center;justify-content:center;position:absolute;left:-52px;top:4px;border-radius:50%;width:30px;height:30px;background:var(--soft);box-shadow:0 0 0 4px var(--bg);color:var(--muted)}
+.badge.ok{background:var(--mint);color:var(--green)}.badge.bad{background:var(--rose);color:var(--red)}
+.intro .badge{background:#24292f;color:#fff;width:40px;height:40px;left:-57px;top:0}
+.timeline :is(#overview,#thread)>.note:before,.timeline :is(#overview,#thread)>.note:after{content:'';position:absolute;top:12px;right:100%;border:8px solid transparent;border-right-color:var(--line)}
+.timeline :is(#overview,#thread)>.note:after{margin-right:-1.5px;border-right-color:var(--soft)}
+.note>p,.note>.comparison{margin:12px 16px}
+.note>h3{font-size:14px}.note.failed{border-color:var(--red)}.note.failed>h3{color:var(--red)}
+.note>details{border-top:1px solid var(--line);padding:10px 16px 6px}
+.note>details>summary{color:var(--muted)}.note>details>summary:hover{color:var(--blue)}
+.comparison p{border-left:3px solid var(--line);padding:0 12px;margin:12px 0}
+.comparison p.now{border-color:var(--green)}
+.comparison b{display:block;font-size:13px;color:var(--muted);margin-bottom:2px}.comparison .now b{color:var(--green)}
+.extra>:not(summary){margin:12px 16px}.extra>details+details{padding-top:10px;border-top:1px solid var(--line)}
+details details{margin:8px 0;padding-left:12px;border-left:1px solid var(--line)}
+.evidence>summary{display:flex;align-items:center;gap:8px;list-style:none}
+.evidence>summary::-webkit-details-marker,.tools>details>summary::-webkit-details-marker{display:none}
+.evidence>summary>svg,.tools>details>summary>svg{transition:transform .12s;color:var(--muted)}
+.evidence[open]>summary>svg,.tools>details[open]>summary>svg{transform:rotate(90deg)}
+.evidence>summary:hover,.tools>details>summary:hover{text-decoration:none}
+.verdict{margin-left:auto;display:inline-flex;align-items:center;gap:4px;border-radius:20px;padding:1px 8px;font-size:12px;font-weight:600;white-space:nowrap;background:var(--soft)}
+.verdict.ok{background:var(--mint)}.verdict.bad{background:var(--rose)}
+.steps{margin:18px 0 16px 6px;padding:0;list-style:none}
+.steps>li{position:relative;padding:0 0 15px 22px;max-width:80ch}
+.steps>li:not(:last-child):before{content:'';position:absolute;left:0;top:10px;bottom:-9px;border-left:2px solid var(--line)}
+.steps>li:after{content:'';position:absolute;left:-4px;top:5px;width:6px;height:6px;border:2px solid var(--muted);border-radius:50%;background:var(--bg);box-shadow:0 0 0 3px var(--bg)}
+.steps>li:last-child{padding-bottom:0}.steps>li:last-child:after{background:var(--blue);border-color:var(--blue)}
+.steps h4{font-size:12px;font-weight:600;color:var(--muted);margin:0 0 4px}
+.steps p{margin:0}.steps p+p{margin-top:6px}
+.readings{border:1px solid var(--line);border-radius:6px;overflow:hidden;margin:6px 0 0;font-size:13px}
+.readings>div{display:flex;align-items:baseline;gap:6px 16px;padding:9px 12px;flex-wrap:wrap;background:var(--soft)}
+.readings>div+div{border-top:1px solid var(--line)}
+.readings dt{flex:1 1 160px;color:var(--muted)}
+.readings dd{flex:1.5 1 180px;display:flex;align-items:baseline;gap:7px;margin:0;font-weight:600}
+.readings dd svg{align-self:flex-start;margin-top:2px}
+.readings .problem{background:var(--rose)}.readings .problem dd{color:var(--red)}
+.readings .expected{display:block;color:var(--muted);font-weight:400}
+.tools{border-top:1px solid var(--line)}
+.tools>details{border:0;padding:0;margin:0}
+.tools>details>summary{display:flex;align-items:center;gap:8px;padding:8px 0;color:var(--ink);list-style:none}
+.tools>details>summary:hover{color:var(--blue)}
+.tools>details[open]{padding-bottom:8px}.tools>details+details{border-top:1px solid var(--line)}
+.tools pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.tools pre code{font-size:12px}
+.more{padding:12px 16px}
+pre{background:var(--soft);padding:12px;max-height:26rem;border-radius:6px}
+table{border-collapse:collapse;font-size:13px;text-align:left;margin:6px 0}
+th,td{border:1px solid var(--line);padding:5px 10px}
+th{background:var(--soft)}
+@media(max-width:1023px){#rail{display:none}main{max-width:880px;padding:20px 24px}}
+@media(max-width:720px){
+  header{min-height:52px;padding:10px 16px;gap:6px}header .button{font-size:0;gap:0;padding:6px}
+  main{padding:16px}.stats{display:none}.tabs{margin-bottom:16px}.tabs button{padding:9px 10px;gap:5px}
+  .meta{margin-bottom:16px}.timeline{padding:0}.timeline:before,.note:before,.note:after{display:none}
+  .badge,.intro .badge{top:11px;left:12px;width:18px;height:18px;box-shadow:none}
+  .badge+:is(h2,h3){padding-left:38px}
+  .badge svg{width:14px}.note>p,.note>.comparison{margin:10px 12px}.note>details,.file>summary{padding:10px 12px}
+  .line i{width:4ch}
+}
+@media(max-width:500px){
+  .tabs button{font-size:13px;flex:1;justify-content:center;padding:9px 4px}.tabs svg{display:none}
+  .tabs .count{font-size:11px;padding:0 4px;min-width:16px;line-height:17px}.refs{font-size:12px}
+}
+@media(max-width:365px){.tabs .count{display:none}}
+@media print{
+  header,.tabs,#rail,footer,.badge,.timeline:before,.note:after,.note:before{display:none}.timeline{padding:0}.note{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header>
+  <svg class="mark" width="32" height="32" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6v8m12 0V7q0-3-3-3H9m3-3L9 4l3 3"/><circle cx="4" cy="4" r="2"/><circle cx="4" cy="16" r="2"/><circle cx="16" cy="16" r="2"/></svg>
+  <a href="https://github.com/CyrilDesch">CyrilDesch</a><span>/</span><strong><a href="https://github.com/CyrilDesch/bloodirection">bloodirection</a></strong>
+  <a id="github" class="button" href="https://github.com/CyrilDesch/bloodirection" aria-label="View on GitHub">View on GitHub<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 2h6v6m0-6L7 9m-1-6H2v11h11v-4"/></svg></a>
+</header>
+<main>
+  <noscript>Enable JavaScript to read this report.</noscript>
+  <div id="heading"></div>
+  <div class="tabs" role="tablist" aria-label="Review" id="tabs"></div>
+  <div id="conversation" role="tabpanel" aria-labelledby="tab-conversation" tabindex="0" class="layout">
+    <div class="timeline"><div id="overview"></div><div id="thread"></div></div>
+    <nav id="rail" aria-label="Review summary"></nav>
+  </div>
+  <section id="checks" role="tabpanel" aria-labelledby="tab-checks" tabindex="0" hidden></section>
+  <section id="files" role="tabpanel" aria-labelledby="tab-files" tabindex="0" hidden></section>
+</main>
+<footer>Bloodirection · Code review</footer>
+<script>
+'use strict';
+const embedded = '';
+const repo = 'https://github.com/CyrilDesch/bloodirection';
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const short = s => s.split('.').at(-1);
+const code = s => `<code>${esc(s)}</code>`;
+const unique = list => [...new Set(list.filter(Boolean))];
+const paragraphs = list => unique(list).map(text=>`<p>${esc(text)}</p>`).join('');
+const fold = (label,body,cls='') => body ? `<details class="${cls}"><summary>${label}</summary>${body}</details>` : '';
+const title = s => s.replaceAll('_',' ').toLowerCase().replace(/^./, c=>c.toUpperCase());
+const problem = m => ['mismatch','missing','test_failed'].includes(m.status);
+const facts = (r,s) => (r.evidence?.measurements || []).filter(m=>m.scenario===s.name);
+const failed = (r,s) => s.tcp===false || facts(r,s).some(problem);
+const conflict = row => row.violates?.length || row.violatesPrevious?.length;
+const icons = {
+  conversation:'M2 2h12v9H8l-4 3v-3H2z',
+  checks:'M7 2H2v12h12V9M6 7l2.5 2.5L14 3',
+  files:'M3 1.5h7l3 3v10H3zM6 6h4M8 4v4m-2 3h4',
+  check:'M2 8l4 4 8-9', cross:'M3 3l10 10M3 13L13 3', pending:'M3 8h10',
+  compare:'M3 6v5q0 2 2 2h4m-2-2 2 2-2 2M13 10V5q0-2-2-2H7m2-2L7 3l2 2M5 4a2 2 0 1 1-4 0 2 2 0 0 1 4 0m10 8a2 2 0 1 1-4 0 2 2 0 0 1 4 0',
+  right:'M5 3l5 5-5 5',
+};
+const icon = (name,size=16)=>`<svg width="${size}" height="${size}" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${icons[name]}"/></svg>`;
+const badge = (name,cls='')=>`<span class="badge ${cls}">${icon(name,name==='compare'?20:16)}</span>`;
+const diffsFor = r=>r.diffs || (r.files || []).map(([path,add,del])=>({path,add,del,patch:''}));
+
+function tabs(r,runs,diffs) {
+  const views = [['conversation','Conversation']];
+  if (!r.incomplete) views.push(['checks','Checks',runs.length]);
+  views.push(['files','Files changed',diffs.length]);
+  const buttons = views.map(([key,label,count],i)=>`<button role="tab" id="tab-${key}" aria-controls="${key}" aria-selected="${i===0}" tabindex="${i===0?0:-1}">${icon(key)}${label}${count===undefined?'':`<span class="count">${count}</span>`}</button>`);
+  const total = key=>diffs.reduce((n,d)=>n+(/^\d+$/.test(d[key])?Number(d[key]):0),0);
+  const add = total('add'), del = total('del');
+  if (add+del) {
+    const green = Math.max(add?1:0,Math.min(del?4:5,Math.round(5*add/(add+del))));
+    buttons.push(`<span class="stats" role="presentation"><span class="add">+${add}</span><span class="drop">−${del}</span>${'<i class="add"></i>'.repeat(green)}${'<i class="drop"></i>'.repeat(5-green)}</span>`);
+  }
+  return buttons.join('');
+}
+
+function selectTab(tab) {
+  for (const button of document.querySelectorAll('[role=tab]')) {
+    const selected = button===tab;
+    button.setAttribute('aria-selected',String(selected));
+    button.tabIndex = selected?0:-1;
+    document.getElementById(button.getAttribute('aria-controls')).hidden = !selected;
+  }
+  tab.focus();
+}
+
+window.addEventListener('keydown',event=>{
+  if (!event.target.matches?.('[role=tab]')) return;
+  const tabs = [...document.querySelectorAll('[role=tab]')];
+  const i = tabs.indexOf(event.target);
+  const next = {ArrowRight:(i+1)%tabs.length,ArrowLeft:(i+tabs.length-1)%tabs.length,Home:0,End:tabs.length-1}[event.key];
+  if (next===undefined) return;
+  event.preventDefault();
+  selectTab(tabs[next]);
+});
+
+window.addEventListener('click',event=>{
+  const button = event.target.closest('button');
+  if (!button) return;
+  if (button.matches('[role=tab]')) selectTab(button);
+  if (button.id==='show-checks') selectTab($('#tab-checks'));
+  if (button.dataset.jump) {
+    const note = document.getElementById(button.dataset.jump);
+    if (!note) return;
+    note.focus({preventScroll:true});
+    note.scrollIntoView({block:'start'});
+  }
+  if (button.id==='expand') {
+    const files = [...document.querySelectorAll('.file:not([hidden])')];
+    const open = files.some(file=>!file.open);
+    for (const file of files) file.open = open;
+  }
+});
+
+function updateFileControls() {
+  const files = [...document.querySelectorAll('.file:not([hidden])')];
+  $('#no-files').hidden = files.length>0;
+  $('#expand').disabled = !files.length;
+  $('#expand').textContent = files.length && files.every(file=>file.open)?'Collapse all':'Expand all';
+}
+let pendingFileUpdate = false;
+window.addEventListener('toggle',event=>{
+  if (!event.target.matches?.('.file') || pendingFileUpdate) return;
+  pendingFileUpdate = true;
+  requestAnimationFrame(()=>{pendingFileUpdate=false; updateFileControls();});
+},true);
+window.addEventListener('input',event=>{
+  if (event.target.id!=='filter-files') return;
+  const query = event.target.value.trim().toLowerCase();
+  for (const file of document.querySelectorAll('.file')) file.hidden = !file.querySelector('summary code').textContent.toLowerCase().includes(query);
+  updateFileControls();
+});
+
+async function decode(value, remote) {
+  if (!value || (remote && value.length>2000000) || !/^[\w-]+$/.test(value)) throw Error('Invalid report');
+  const bytes = Uint8Array.from(atob(value.replaceAll('-','+').replaceAll('_','/')), c=>c.charCodeAt(0));
+  const reader = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')).getReader();
+  const chunks = [];
+  let size = 0;
+  for (;;) {
+    const part = await reader.read();
+    if (part.done) break;
+    size += part.value.length;
+    if (remote && size>4000000) { await reader.cancel(); throw Error('Report too large'); }
+    chunks.push(part.value);
+  }
+  return JSON.parse(await new Blob(chunks).text());
+}
+
+function inputTable(rows) {
+  if (!rows?.length) return '';
+  const fields = unique(rows.flatMap(row=>Object.keys(row)));
+  function cell(value) {
+    if (typeof value==='boolean') return value?'Yes':'No';
+    if (value===undefined) return '<small>Absent</small>';
+    return esc(typeof value==='object'?JSON.stringify(value):value);
+  }
+  return `<div class="matrix"><table><thead><tr>${fields.map(k=>`<th>${esc(title(k))}</th>`).join('')}</tr></thead>
+    <tbody>${rows.map(row=>`<tr>${fields.map(k=>`<td>${cell(row[k])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+
+function codeView(r,key) {
+  if (!key) return '';
+  const previous = !r.entries?.[key] && !r.symbols?.[key] && r.previousCode;
+  const graph = previous || r;
+  const root = graph.entries?.[key] || key;
+  const seen = new Set();
+  function branch(name,depth) {
+    const node = graph.symbols?.[name];
+    if (!node?.file || seen.has(name) || depth>32) return '';
+    seen.add(name);
+    const source = graph.localSources?.[name];
+    const path = node.file.split('/').map(encodeURIComponent).join('/');
+    const file = source || r.workingTree ? esc(node.file) :
+      `<a href="${repo}/blob/${encodeURIComponent(previous?r.base:r.head)}/${path}" target="_blank" rel="noopener">${esc(node.file)} ↗</a>`;
+    const body = `<small>${file}</small>${source?`<pre>${code(source)}</pre>`:''}
+      ${(node.calls || []).map(dep=>branch(dep,depth+1)).join('')}`;
+    return fold(`${depth?'':previous?'Previous code · ':'View code · '}${code(short(name))}`,body);
+  }
+  return branch(root,0);
+}
+
+function comparison(before,now,label='Now') {
+  const line = (label,text,cls)=>text?`<p class="${cls}"><b>${label}</b>${esc(text)}</p>`:'';
+  return `<div class="comparison">${line('Before',before,'before')}${line(label,now,'now')}</div>`;
+}
+
+function overview(r) {
+  const pr = r.pr ? `<a href="${repo}/pull/${Number(r.pr)}" aria-label="Pull request #${Number(r.pr)}">#${Number(r.pr)}</a>` : '';
+  const issue = (r.evidence?.measurements || []).find(problem);
+  const blocked = !r.accepted || issue || r.resultChanges?.some(conflict);
+  const status = r.incomplete?'Review incomplete':blocked?'Review blocked':'Local checks passed';
+  const limit = r.parameterChanges?.find(p=>p.to && p.from);
+  const heading = r.prTitle || r.change?.title || (issue && r.scenarios.find(s=>s.name===issue.scenario)?.title) ||
+    limit?.to.label || r.brief?.headline || (r.incomplete?'Review incomplete':'Behavior review');
+  document.title = `${heading} · Bloodirection`;
+  const ref = value=>`<span class="ref">${esc(value)}</span>`;
+  const target = r.workingTree?'Working tree':r.head.slice(0,8);
+  const refs = r.base===r.head && !r.workingTree?ref(target):`${ref(r.base.slice(0,8))} → ${ref(target)}`;
+  $('#heading').innerHTML = `<h1>${esc(heading)}${pr?' '+pr:''}</h1><div class="meta">
+    <span class="status ${r.incomplete?'incomplete':blocked?'blocked':''}">${icon(r.incomplete?'pending':blocked?'cross':'check')}${status}</span>
+    <span class="refs">${refs}</span>${r.run?`<a href="${repo}/actions/runs/${Number(r.run)}">Run ${Number(r.run)} ↗</a>`:''}</div>`;
+  if (r.pr) $('#github').href = `${repo}/pull/${Number(r.pr)}`;
+  if (r.incomplete) return '<p class="alert">The comparison stopped before it could establish how behavior changed.</p>';
+  const summary = r.behavior?.now.length ? comparison(r.behavior.before.join(' '),r.behavior.now.join(' '),blocked?'Intended behavior':'Now') : '';
+  const intent = r.change?.intent ? `<p>${esc(r.change.intent)}</p>` : '';
+  const blockers = (r.alerts || []).filter(text=>text.startsWith('BLOCK:')).map(text=>text.slice(6).trim());
+  if (!blockers.length && r.removed?.length) blockers.push(`Removed checks: ${r.removed.map(short).join(', ')}`);
+  const warnings = issue || r.resultChanges?.some(conflict) ? '' : blockers.join('. ');
+  const content = intent + summary + (warnings?`<p class="alert">${esc(warnings)}</p>`:'');
+  return content?`<article class="note intro">${badge('compare')}<h2 class="bar">Behavior review</h2>${content}</article>`:'';
+}
+
+function measurement(m) {
+  if (m.status==='missing') return `${esc(m.label)}: no result recorded. Expected: ${esc(m.want)}.`;
+  if (m.status==='not_run') return `${esc(m.label)}: test not run.`;
+  const actual = esc(m.observed);
+  if (m.status==='mismatch') return `${esc(m.label)}. Expected: ${esc(m.want)}. Observed: ${actual}.`;
+  return `${esc(m.label)}: ${actual}${m.status==='test_failed'?'. The test failed.':''}`;
+}
+
+function reading(r,m,showSource) {
+  const missing = m.status==='missing', skipped = m.status==='not_run';
+  const source = showSource?r.evidence.sources[m.observer]?.label:'';
+  const label = [source,m.label].filter(Boolean).map(esc).join(' · ');
+  const value = missing?'No result recorded':skipped?'Test not run':esc(m.observed);
+  const expected = missing || skipped || m.status==='mismatch'?`<span class="expected">Expected: ${esc(m.want)}</span>`:'';
+  const marker = problem(m)?icon('cross'):skipped?icon('pending'):`<span class="ok" role="img" aria-label="Matches expected result">${icon('check')}</span>`;
+  return `<div class="${problem(m)?'problem':''}"><dt>${label}</dt><dd>${marker}<span>${value}${m.status==='test_failed'?' · Test failed':''}${expected}</span></dd></div>`;
+}
+
+function testDetails(r,s,rows,highlight) {
+  const step = (label,content)=>content?`<li><h4>${label}</h4>${content}</li>`:'';
+  const tool = (label,body)=>fold(icon('right',14)+label,body);
+  const changes = Object.entries(s.before || {}).map(([key,prior])=>{
+    if (highlight && key==='then' && prior!==s.then && !rows.some(problem)) return '';
+    const field = {given:'Setup',when:'Input',then:'Expected result',always:'Run on every change',feature:'Group'}[key];
+    if (prior===s[key]) return `<p>${field}: the value changed, but the description stayed the same.</p>`;
+    return `<p>${field}: <del>${esc(prior)}</del> ${esc(s[key])}</p>`;
+  }).join('');
+  const observers = unique(rows.map(m=>m.observer));
+  const sources = observers.map(id=>{
+    const src = r.evidence.sources[id];
+    return `<p>${esc(src.label)} · ${code(src.test+'/'+s.name)}</p>
+      <pre>${code(`go test -count=1 -v -run '^${src.test}$/^${s.name}$' ./${src.directory}`)}</pre>`;
+  }).join('');
+  const assumptions = unique((s.matches || []).flatMap(id=>r.context?.constraints?.[id]?.assumes || []));
+  const context = assumptions.map(id=>r.context?.assumptions?.[id]).filter(Boolean);
+  const goals = (r.context?.features?.[s.feature]?.objectives || []).map(id=>r.context.objectives[id].outcome);
+  const why = paragraphs([r.features?.[s.feature]?.why,...goals,...context.flatMap(a=>[a.statement,a.risk])]);
+  const links = unique([s.name,...(s.matches || [])]).map(id=>codeView(r,id)).join('');
+  const expected = !highlight || rows.some(problem) ? step('Expected result',paragraphs([s.then])) : '';
+  const result = rows.length ? `<dl class="readings">${rows.map(m=>reading(r,m,observers.length>1)).join('')}</dl>` :
+    s.removed?'':typeof s.tcp==='boolean'?`<p>TCP ${s.tcp?'passed':'failed'}</p>`:'<p>No separate test result was recorded.</p>';
+  const steps = step('Context',paragraphs([s.given]))+step('Event',paragraphs([s.when]))+expected+
+    step('Changes',changes)+step('Observed',result);
+  const tools = tool('Why this matters',why)+tool('Reproduce test',sources)+tool('Related code',links);
+  return `<ol class="steps">${steps}</ol>${tools?`<div class="tools">${tools}</div>`:''}`;
+}
+
+function testNote(r,s,highlight) {
+  const rows = facts(r,s);
+  const errors = rows.filter(problem);
+  const labels = unique(rows.map(m=>r.evidence.sources[m.observer]?.label));
+  const label = s.removed?'Removed test case':labels.length?`${labels.join(', ')} test`:'Example';
+  const heading = esc(s.title || s.when || title(s.name));
+  const effects = paragraphs([...(s.effects || []),...errors.flatMap(m=>(m.assumptions || []).map(id=>r.context?.assumptions?.[id]?.risk))]);
+  const body = testDetails(r,s,rows,highlight);
+  if (!highlight) return fold(`${esc(label)}: ${heading}`,effects+body);
+  const outcome = errors.length ? errors.map(m=>`<p class="bad">${measurement(m)}</p>`).join('') :
+    s.removed ? `<p>Removed test case. Previously expected: ${esc(s.then)}</p>` :
+    s.before?.then && s.before.then!==s.then ? `<p>Expected behavior changed:</p>${comparison(s.before.then,s.then)}` :
+    `<p>${rows.length && rows.every(m=>m.status==='matched')?'':'Expected: '}${esc(s.then)}</p>`;
+  const passed = rows.length?rows.every(m=>m.status==='matched'):s.tcp===true;
+  const error = failed(r,s)||s.removed;
+  const marker = error?badge('cross','bad'):passed?badge('check','ok'):badge('conversation');
+  const verdict = s.removed?'':error?'<span class="verdict bad">Failed</span>':passed?'<span class="verdict ok">Passed</span>':
+    rows.every(m=>m.status==='not_run') && rows.length?'<span class="verdict">Not run</span>':'';
+  return `<article class="note ${error?'failed':''}" id="case-${esc(s.name)}" tabindex="-1">${marker}<h3>${heading}</h3>${outcome}${effects}
+    ${fold(`${icon('right',14)}<span>${esc(label)} details</span>${verdict}`,body,'evidence')}</article>`;
+}
+
+function resultNote(r,row) {
+  const reason = row.violates?.length ? 'The result conflicts with the expected behavior.' :
+    row.violatesPrevious?.length ? 'The result conflicts with the previous expectation.' :
+    row.to===null?'The new version returned no result.':!row.matches?.length?'No expected result was specified for this input.':'';
+  const impact = row.from===row.to?'Same result, changed expectation':'Behavior changed';
+  const description = row.from!==row.to && row.condition && row.fromText && row.toText ?
+    `<h3>${esc(row.condition)}</h3>${comparison(row.fromText,row.toText)}` :
+    `<h3>${impact}</h3><p>${esc(row.text)}</p>`;
+  return `<article class="note ${conflict(row)?'failed':''}">${conflict(row)?badge('cross','bad'):badge('conversation')}${description}
+    ${paragraphs([reason,...(row.reasons || [])])}
+    ${fold('Test input and code',code(short(row.source))+inputTable([row.values])+codeView(r,row.source))}</article>`;
+}
+
+function limitNote(p) {
+  const ref = p.to || p.from;
+  const value = v=>`${v.value} ${v.unit}`;
+  const text = !p.to?'No longer checked':!p.from?`${esc(value(p.to))} (no previous value recorded)`:
+    `${esc(value(p.from))} → ${esc(value(p.to))}`;
+  return `<article class="note">${p.from?badge('conversation'):''}<h3>${esc(ref.label)}: ${text}</h3>
+    ${paragraphs((p.related || []).map(item=>item.text))}</article>`;
+}
+
+function thread(r) {
+  if (r.incomplete) return '';
+  const main = [], other = [];
+  const refs = r.change?.scenarios || [];
+  const focus = new Map(refs.map((s,i)=>[s.name,i]));
+  const removed = r.removedExamples || [...refs.filter(s=>s.status==='removed'),...(r.change?.removedScenarios || [])];
+  const cases = [...(r.scenarios || []),...removed.map(s=>({...s,removed:true}))];
+  const rank = s=>focus.get(s.name) ?? focus.size;
+  cases.sort((a,b)=>Number(failed(r,b))-Number(failed(r,a)) || rank(a)-rank(b));
+  for (const s of cases.filter(s=>failed(r,s))) main.push(testNote(r,s,true));
+  for (const row of r.resultChanges || []) main.push(resultNote(r,row));
+  for (const edit of r.contextChanges || []) {
+    for (const change of edit.changes) {
+      if (!['risk','effect','statement','capability'].includes(change.field) || !change.from || !change.to) continue;
+      main.push(`<article class="note">${badge('conversation')}<h3>Revised description</h3>${comparison(change.from,change.to)}</article>`);
+    }
+  }
+  for (const p of r.parameterChanges || []) {
+    if (p.from) main.push(limitNote(p));
+    else other.push(limitNote(p));
+  }
+  for (const s of cases.filter(s=>!failed(r,s))) {
+    const show = s.removed || focus.has(s.name) || s.before?.then;
+    (show?main:other).push(testNote(r,s,show));
+  }
+  if (!main.length && !r.behavior?.now.length && !r.change?.intent) {
+    if (r.accepted && r.coverage?.some(c=>c.observed)) main.push('<p>The results stayed the same for the inputs tested in both versions.</p>');
+    else if (!r.accepted) main.push('<p>The comparison could not confirm the expected behavior.</p>');
+    else main.push('<p>No change in behavior was established.</p>');
+  }
+  return main.join('')+fold('Other checks',other.join(''),'extra');
+}
+
+function lines(patch) {
+  const rows = [];
+  if (!patch) return rows;
+  let old,now;
+  for (const line of patch.replace(/\n$/,'').split('\n')) {
+    const match = /^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@/.exec(line);
+    if (match) {
+      old = Number(match[1]);
+      now = Number(match[2]);
+      rows.push({line,kind:'hunk'});
+    } else if (now===undefined) {
+      if (!/^(diff --git |index |--- |\+\+\+ )/.test(line)) rows.push({line,kind:'hunk'});
+    } else if (line.startsWith('+')) rows.push({line,kind:'plus',head:now++});
+    else if (line.startsWith('-')) rows.push({line,kind:'minus',base:old++});
+    else if (line.startsWith(' ')) rows.push({line,kind:'context',base:old++,head:now++});
+    else rows.push({line,kind:'hunk'});
+  }
+  return rows;
+}
+
+function patchView(file) {
+  const rows = lines(file.patch);
+  if (!rows.length) return `<p class="more">${file.patch?'No text changes.':'This report only includes line counts.'}</p>`;
+  const body = rows.map(row=>{
+    const numbers = row.kind==='hunk'?'':`<i>${row.base ?? ''}</i><i>${row.head ?? ''}</i>`;
+    return `<span class="line ${row.kind}">${numbers}${esc(row.line)}</span>`;
+  }).join('');
+  return `<div class="patch" tabindex="0"><code>${body}</code></div>`;
+}
+
+function codeChanges(r,diffs) {
+  const content = diffs.map(file=>{
+    const count = file.add==='-'?'Binary':`<span class="add">+${esc(file.add)}</span><span class="drop">−${esc(file.del)}</span>`;
+    return fold(`${code(file.path)} ${count}`,patchView(file),'file');
+  }).join('');
+  const destination = r.pr ? `${repo}/pull/${Number(r.pr)}/files` : `${repo}/compare/${encodeURIComponent(r.base)}...${encodeURIComponent(r.head)}`;
+  if (!content) return '<p>No Git changes in this comparison.</p>';
+  return `<div class="toolbar"><input type="search" id="filter-files" aria-label="Filter files" placeholder="Filter files…">
+    ${r.workingTree?'':`<a href="${destination}">GitHub diff ↗</a>`}<button class="button" id="expand">Expand all</button></div>
+    <p id="no-files" role="status" hidden>No matching files.</p>${content}`;
+}
+
+function checkRuns(r) {
+  const runs = [['head_with_head','New code with current tests'],['head_with_base','New code with previous tests'],['tcp','Loopback TCP']]
+    .filter(([key])=>typeof r.checks?.[key]==='boolean').map(([key,label])=>({label,passed:r.checks[key]}));
+  return runs.concat(Object.values(r.evidence?.sources || {}));
+}
+
+function checkList(runs,full=false) {
+  return runs.map(src=>{
+    const status = src.passed===undefined?'not run':src.passed?'passed':'failed';
+    const marker = src.passed===undefined?icon('pending'):src.passed?icon('check'):icon('cross');
+    const detail = full && src.test?` · ${code(src.test)}${src.changed?' (test setup or code changed)':''}`:'';
+    return `<div class="check"><span class="${src.passed===undefined?'muted':src.passed?'ok':'bad'}" aria-label="${status}" role="img">${marker}</span><span>${esc(src.label)}${detail}${full?': '+status:''}</span></div>`;
+  }).join('');
+}
+
+function sidebar(r,runs) {
+  if (r.incomplete) return '';
+  const cases = [...(r.scenarios || []),...(r.removedExamples || [])];
+  const links = (r.change?.scenarios || []).map(ref=>{
+    const s = cases.find(s=>s.name===ref.name) || (ref.status==='removed'?ref:null);
+    return s?`<button class="jump" data-jump="case-${esc(s.name)}">${icon('right',14)}${esc(s.title || s.when || title(s.name))}</button>`:'';
+  }).join('');
+  return (links?`<section><h2>In this review</h2>${links}</section>`:'')+
+    (runs.length?`<section><h2>Checks</h2>${checkList(runs)}<button class="link" id="show-checks">View all checks</button></section>`:'');
+}
+
+function checksPanel(r,runs) {
+  if (r.incomplete) return '';
+  const tests = (r.coverage || []).map(c=>{
+    const rows = (r.samples || []).filter(s=>s.subject===c.subject).map(s=>({...s.values,result:s.result}));
+    const count = v=>`${Number(v.covered)} of ${Number(v.observed)}`;
+    const summary = `${code(c.subject)} · ${c.previous?count(c.previous)+' → ':''}${count(c)} inputs have an expected result`;
+    return rows.length?fold(summary,inputTable(rows)):`<p>${summary}</p>`;
+  }).join('');
+  const changes = (r.constraintChanges || []).map(c=>{
+    const shape = v=>v && `${v.subject}(${v.input}) → ${v.needs?`${v.output} · ${v.needs.join(', ')}`:v.expect}`;
+    const old = shape(c.from), now = shape(c.to);
+    const effect = r.context?.constraints?.[c.name]?.effect;
+    return `<p>${old && old!==now?`<del>${esc(old)}</del> `:''}${now?esc(now):''}</p>${paragraphs([effect])}
+      ${c.removedInputs.length?'<p>Inputs no longer checked</p>'+inputTable(c.removedInputs):''}
+      ${c.addedInputs.length?'<p>New inputs checked</p>'+inputTable(c.addedInputs):''}${codeView(r,c.name)}`;
+  }).join('');
+  const value = v=>esc(typeof v==='object'?JSON.stringify(v):v);
+  const edits = (r.contextChanges || []).map(edit=>edit.changes.map(({field,from,to})=>
+    `<p>${code(edit.name)} · ${esc(title(field))}: ${from===null?'':`<del>${value(from)}</del> `}${to===null?'':value(to)}</p>`).join('')).join('');
+  const reference = typeof r.checks?.base_with_head==='boolean'?`<p>Previous code with current tests (for reference): ${r.checks.base_with_head?'passed':'failed'}</p>`:'';
+  const gaps = (r.brief?.unverified || []).map(k=>r.context?.assumptions?.[k]?.statement);
+  const warnings = (r.alerts || []).filter(a=>a.startsWith('BLOCK:')).map(a=>a.slice(6).trim());
+  const unknown = r.unmapped?.length?`<p>No direct link to a test: ${r.unmapped.map(code).join(', ')}.</p>`:'';
+  const details = fold('Function tests',tests)+fold('Changes to expected behavior',changes+edits)+
+    fold('Reference comparison',reference)+fold('What the tests do not establish',paragraphs(gaps)+unknown);
+  return `<section class="extra"><h2 class="bar">Checks</h2>${checkList(runs,true) || '<p>No test runs recorded.</p>'}${paragraphs(warnings)}</section>`+fold('Test details',details,'extra');
+}
+
+async function load() {
+  try {
+    const hash = location.hash;
+    if (hash && !hash.startsWith('#v1.')) throw Error('Unknown format');
+    const r = await decode(hash?hash.slice(4):embedded,!!hash);
+    const runs = checkRuns(r), diffs = diffsFor(r);
+    $('#tabs').innerHTML = tabs(r,runs,diffs);
+    $('#overview').innerHTML = overview(r);
+    $('#thread').innerHTML = thread(r);
+    $('#rail').innerHTML = sidebar(r,runs);
+    $('#checks').innerHTML = checksPanel(r,runs);
+    $('#files').innerHTML = codeChanges(r,diffs);
+  } catch {
+    $('main').innerHTML='<h1>Cannot open this report</h1><p>Use the complete link from GitHub, or download the standalone HTML artifact from the Actions run.</p>';
+  }
+}
+window.addEventListener('hashchange',()=>location.reload());
+load();
+</script>
+</body>
+</html>
