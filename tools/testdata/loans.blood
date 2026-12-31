@@ -1,0 +1,11 @@
+namespace library
+
+pub fn can_borrow(count: u64) -> bool { count < 3 }
+
+@derive(Copy)
+pub struct CopyState { pub reserved: bool }
+pub fn extend(state: CopyState) -> bool { !state.reserved }
+
+test "a reader can borrow the third book" {
+    assert can_borrow(2)
+}

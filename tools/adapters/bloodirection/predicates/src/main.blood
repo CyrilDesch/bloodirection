@@ -1,0 +1,30 @@
+namespace predicates
+
+@derive(std.Json)
+struct Attempt {
+    idempotent: bool, possibly_sent: bool, body_available: bool,
+    response_started: bool, budget_left: bool,
+}
+
+@derive(std.Json)
+struct Backend { healthy: bool, draining: bool }
+
+pub fn main() needs { std.sys.Env, std.sys.Stdio } fails { std.sys.IoError, std.json.Bad } {
+    let args = std.os.args()
+    for i in 0..(args.len() / 2) {
+        let subject = args[i * 2]
+        let input = args[i * 2 + 1]
+        let value = if subject == "eligible" {
+            let b: Backend = std.json.decode(input)?
+            bloodirection.eligible(bloodirection.Backend { healthy: b.healthy, draining: b.draining })
+        } else {
+            assert subject == "should_retry"
+            let a: Attempt = std.json.decode(input)?
+            bloodirection.should_retry(bloodirection.Attempt {
+                idempotent: a.idempotent, possibly_sent: a.possibly_sent, body_available: a.body_available,
+                response_started: a.response_started, budget_left: a.budget_left,
+            })
+        }
+        std.sys.Stdio.write_out("$value\n")?
+    }
+}

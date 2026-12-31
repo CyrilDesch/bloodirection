@@ -1,0 +1,1 @@
+Package { name: "predicates", entry: "predicates.main", caps: [.Env, .Stdio], deps: [Dep { name: "library", caps: [] }] }

@@ -1,0 +1,136 @@
+name: Behavior review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, edited]
+  push:
+    branches: [main]
+
+concurrency:
+  group: behavior-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    outputs:
+      fragment: ${{ steps.report.outputs.fragment }}
+      counts: ${{ steps.report.outputs.counts }}
+      artifact: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install pinned compilers
+        working-directory: ${{ runner.temp }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p compilers
+          gh release download v0.0.26 -R anomalyco/blood -p blood-0.0.26-linux-x86_64.tar.gz -O blood.tar.gz
+          gh release download v0.18.1 -R cue-lang/cue -p cue_v0.18.1_linux_amd64.tar.gz -O cue.tar.gz
+          sha256sum -c <<'SUMS'
+          48d8559540831112ae35d5699db990eec5176566eee8e3ac29505fd34e62c1e6  blood.tar.gz
+          94ea726212617b7bcfaca76d93f4750828c5f4998e52f787d04f14ac159dde39  cue.tar.gz
+          SUMS
+          tar xzf blood.tar.gz -C compilers
+          tar xzf cue.tar.gz -C compilers cue
+          echo "$RUNNER_TEMP/compilers" >> "$GITHUB_PATH"
+      - name: Compare revisions and generate report
+        id: report
+        if: ${{ !cancelled() }}
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          if [[ -n "$PR_NUMBER" ]]; then BASE=$(git merge-base "$BASE" HEAD); fi
+          go run ./tools --report "$BASE"
+      - name: Save standalone report
+        id: upload
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: review.html
+          archive: false
+          if-no-files-found: error
+      - name: Test the viewer and review gates
+        run: |
+          go test ./...
+          blood lint
+          sh test.sh
+      - name: Publish the same change review on Pages
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          mkdir "$RUNNER_TEMP/public"
+          cp review.html "$RUNNER_TEMP/public/index.html"
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          path: ${{ runner.temp }}/public
+
+  deploy:
+    needs: review
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - id: publish
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  # No checkout or execution of PR files in the job that can post comments.
+  comment:
+    needs: review
+    if: ${{ !cancelled() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-24.04
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Update the review link
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          REVISION: ${{ github.event.pull_request.head.sha }}
+          FRAGMENT: ${{ needs.review.outputs.fragment }}
+          COUNTS: ${{ needs.review.outputs.counts }}
+          ARTIFACT: ${{ needs.review.outputs.artifact }}
+          RESULT: ${{ needs.review.result }}
+        run: |
+          set -euo pipefail
+          api="repos/$GITHUB_REPOSITORY"
+          test "$(gh api "$api/pulls/$PR" --jq .head.sha)" = "$REVISION" || exit 0
+          run="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          marker='<!-- bloodirection-review -->'
+          {
+            echo "$marker"
+            echo "### Bloodirection · $RESULT · ${REVISION:0:8}"
+            if [[ "$COUNTS" =~ ^[0-9]+\ result\ changes\ ·\ [0-9]+\ test\ issues\ ·\ [0-9]+\ removed\ checks$ ]]; then
+              echo "$COUNTS"
+            fi
+            echo
+            if [[ "$FRAGMENT" =~ ^v1\.[a-zA-Z0-9_-]+$ ]]; then
+              echo "**[Open review](https://cyrildesch.github.io/bloodirection/#$FRAGMENT)**"
+            elif [[ "$ARTIFACT" =~ ^[0-9]+$ ]]; then
+              echo "**[Download review]($run/artifacts/$ARTIFACT)**"
+            else
+              echo "[Check the Actions run]($run)"
+            fi
+          } > comment.md
+          id=$(gh api --paginate "$api/issues/$PR/comments" --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- bloodirection-review -->"))) | .id' | awk 'NR==1')
+          if [[ -n "$id" ]]; then
+            gh api -X PATCH "$api/issues/comments/$id" -F body=@comment.md --silent
+          else
+            gh api -X POST "$api/issues/$PR/comments" -F body=@comment.md --silent
+          fi

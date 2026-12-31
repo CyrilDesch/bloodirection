@@ -1,0 +1,9 @@
+namespace examples
+
+pub fn main() needs { std.sys.Env, std.sys.Stdio } fails { std.sys.IoError, std.json.Bad } {
+    for arg in std.os.args() {
+        let count: u64 = std.json.decode(arg)?
+        let value = library.can_borrow(count)
+        std.sys.Stdio.write_out("$value\n")?
+    }
+}
