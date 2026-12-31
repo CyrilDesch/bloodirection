@@ -1,0 +1,48 @@
+namespace relay
+
+fn remaining(deadline: u64) -> u64 needs { std.sys.Clock } fails { std.sys.IoError } {
+    let now = std.sys.Clock.now()
+    if now >= deadline { fail std.sys.IoError { kind: .TimedOut, path: "relay" } }
+    deadline - now
+}
+
+fn wait(fd: std.os.Fd, event: std.sys.InterestFlag, deadline: u64) needs { std.sys.Poll, std.sys.Clock } fails { std.sys.IoError } {
+    let poller = std.sys.Poll.open()?
+    defer std.sys.Poll.close(mut poller)?
+    std.sys.Poll.register_fd(mut poller, fd.borrow(), std.sys.Token { raw: 1 }, std.sys.Interest.of(event))?
+    let events: Vec<std.sys.PollEvent> = []
+    loop {
+        let timeout = remaining(deadline)?
+        if std.sys.Poll.wait(mut poller, mut events, .Some(timeout))? > 0 { return }
+    }
+}
+
+fn receive(fd: std.os.Fd, mut data: std.bytes.Bytes, limit: u64, deadline: u64) needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { std.sys.IoError } {
+    loop {
+        let _ = remaining(deadline)?
+        try {
+            if std.sys.Net.recv_upto(fd, mut data, limit)? == 0 {
+                fail std.sys.IoError { kind: .UnexpectedEof, path: "relay" }
+            }
+            return
+        } catch {
+            std.sys.IoError { kind: .WouldBlock, .. } => wait(fd, .Readable, deadline)?,
+            _ => ?,
+        }
+    }
+}
+
+fn write_all(fd: std.os.Fd, data: std.bytes.Bytes, deadline: u64) needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { std.sys.IoError } {
+    let offset: u64 = 0
+    while offset < data.len() {
+        let _ = remaining(deadline)?
+        try {
+            let n = std.sys.Net.send_from(fd, data, offset)?
+            if n == 0 { fail std.sys.IoError { kind: .BrokenPipe, path: "relay" } }
+            offset += n
+        } catch {
+            std.sys.IoError { kind: .WouldBlock, .. } => wait(fd, .Writable, deadline)?,
+            _ => ?,
+        }
+    }
+}

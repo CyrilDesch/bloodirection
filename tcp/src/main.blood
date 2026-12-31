@@ -1,0 +1,100 @@
+namespace relay
+
+fn local(port: u16) -> std.sys.SocketAddr {
+    .V4 { ip: std.sys.Ipv4Addr.LOCALHOST, port }
+}
+
+fn backend(state: str) -> bloodirection.Backend fails { std.sys.IoError } {
+    if state != "ready" && state != "down" && state != "draining" { fail invalid() }
+    bloodirection.Backend { healthy: state != "down", draining: state == "draining" }
+}
+
+fn port(value: str) -> u16 fails { std.sys.IoError } {
+    let n = std.num.parse_u64(value) ?? 0
+    if n == 0 || n > 65535 { fail invalid() }
+    n.to_u16()
+}
+
+@derive(Copy, std.Json)
+struct Failure {
+    idempotent: bool, possibly_sent: bool, body_available: bool,
+    response_started: bool, budget_left: bool, transient: bool,
+}
+
+@derive(Copy, std.Json)
+struct Trace { attempts: u64 = 0, failure: Option<Failure> = .None }
+
+fn exchange(client: std.os.Fd, address: std.sys.SocketAddr, request: Request, mut attempt: bloodirection.Attempt, deadline: u64) needs { std.sys.Net, std.sys.Clock, std.sys.Poll } fails { std.sys.IoError } {
+    // Leave time for a second connection if the first handshake stalls.
+    let ns = std.num.min(remaining(deadline)?, bloodirection.CONNECT_LIMIT_MS * 1_000_000)
+    let timeout = std.os.Timespec { sec: (ns / 1_000_000_000).to_i64(), nsec: (ns % 1_000_000_000).to_i64() }
+    let upstream = std.sys.Net.connect(address, .Some(timeout))?
+    defer std.sys.Net.close_quiet(move upstream)
+    std.sys.Net.set_nonblocking(upstream, true)?
+    // From this point a write error does not establish non-delivery.
+    attempt.possibly_sent = true
+    write_all(upstream, request.data, deadline)?
+    std.sys.Net.shutdown_write(upstream)?
+    forward_response(upstream, client, mut attempt, deadline)?
+}
+
+fn transient_error(kind: std.sys.IoKind) -> bool {
+    match kind {
+        .TimedOut | .UnexpectedEof | .BrokenPipe => true,
+        .Other { code } => code == std.os.ECONNREFUSED || code == std.os.ECONNRESET,
+        _ => false,
+    }
+}
+
+pub fn main() needs { std.sys.Net, std.sys.Clock, std.sys.Poll, std.sys.Env, std.sys.Stdio } fails { std.sys.IoError } {
+    let args = std.os.args()
+    if args.len() != 5 { fail invalid() }
+    let first = local(port(args[0])?)
+    let second = local(port(args[1])?)
+    let primary = backend(args[2])?
+    let standby = backend(args[3])?
+    let fresh = backend(args[4])?
+    let listener = std.sys.Net.listen(local(0), std.sys.ListenOptions {})?
+    defer std.sys.Net.close_quiet(move listener)
+    let bound = std.sys.Net.local_port(listener)?
+    std.sys.Stdio.write_out("$bound\n")?
+    let client = std.sys.Net.accept_nonblocking(listener)?
+    defer std.sys.Net.close_quiet(move client)
+    let deadline = std.sys.Clock.now() + bloodirection.REQUEST_BUDGET_MS * 1_000_000
+    let request = read_request(client, deadline)?
+    let trace = Trace {}
+    let result = bloodirection.dispatch(primary, standby, mut trace) { mut log, target =>
+        let is_primary = target == bloodirection.Target.Primary
+        log.attempts = log.attempts * 10 + if is_primary { 1 } else { 2 }
+        let addr = if is_primary { first } else { second }
+        let attempt = bloodirection.Attempt {
+            idempotent: request.idempotent, body_available: true, possibly_sent: false,
+            response_started: false, budget_left: true,
+        }
+        try {
+            exchange(client, addr, request, mut attempt, deadline)?
+            bloodirection.Exchange.Complete
+        } catch {
+            std.sys.IoError { kind, .. } => {
+                let transient = transient_error(kind)
+                attempt.budget_left = std.sys.Clock.now() < deadline
+                if log.failure.is_none() {
+                    log.failure = .Some(Failure {
+                        idempotent: attempt.idempotent, possibly_sent: attempt.possibly_sent,
+                        body_available: attempt.body_available, response_started: attempt.response_started,
+                        budget_left: attempt.budget_left, transient,
+                    })
+                }
+                bloodirection.Exchange.Failed { attempt, transient, standby: fresh }
+            },
+        }
+    }
+    match result {
+        .BadGateway => std.sys.Net.send(client, "HTTP/1.1 502 Bad Gateway\r\nContent-Length: 0\r\n\r\n")?,
+        .Unavailable => std.sys.Net.send(client, "HTTP/1.1 503 Service Unavailable\r\nContent-Length: 0\r\n\r\n")?,
+        .Abort | .Complete => (),
+        .Primary | .Standby => fail invalid(),
+    }
+    let record = std.json.encode(trace)
+    std.sys.Stdio.write_out("$record\n")?
+}
