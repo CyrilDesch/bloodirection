@@ -1,0 +1,56 @@
+namespace bloodirection
+
+/// Only Primary and Standby authorize a send. Abort closes a partial
+/// response; Unavailable and BadGateway map to HTTP 503 and 502.
+@derive(Copy, Eq)
+pub enum Action { Primary, Standby, Unavailable, BadGateway, Abort, Complete }
+
+/// Pick one upstream for a new request. A standby never receives traffic
+/// while the primary accepts new requests.
+pub fn start(primary: Backend, standby: Backend) -> Action {
+    if eligible(primary) { .Primary }
+    else if eligible(standby) { .Standby }
+    else { .Unavailable }
+}
+
+/// The transport supplies a fresh standby snapshot after each failure.
+/// Request order is monotonic: primary, optional standby, terminal result.
+pub fn after_failure(current: Action, attempt: Attempt, transient: bool, standby: Backend) -> Action {
+    match current {
+        .Unavailable | .BadGateway | .Abort | .Complete => current,
+        .Primary | .Standby => {
+            if attempt.response_started { .Abort }
+            else if current == .Primary && transient && should_retry(attempt) && eligible(standby) {
+                .Standby
+            }
+            else { .BadGateway }
+        },
+    }
+}
+
+/// A transport can only be called with an upstream, never a terminal action.
+@derive(Copy, Eq)
+pub enum Target { Primary, Standby }
+
+@derive(Copy)
+pub enum Exchange {
+    Complete,
+    Failed { attempt: Attempt, transient: bool, standby: Backend },
+}
+
+/// The transport owns the request and response. Each call reports how far
+/// the exchange got, including whether any response bytes reached the client.
+pub fn dispatch<T>(primary: Backend, standby: Backend, mut transport: T, send: (mut T, Target) -> Exchange from { send }) -> Action {
+    let action = start(primary, standby)
+    loop {
+        let target = match action {
+            .Primary => Target.Primary,
+            .Standby => Target.Standby,
+            _ => return action,
+        }
+        action = match send(mut transport, target) {
+            .Complete => Action.Complete,
+            .Failed { attempt, transient, standby: fresh } => after_failure(action, attempt, transient, fresh),
+        }
+    }
+}

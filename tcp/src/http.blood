@@ -1,0 +1,56 @@
+namespace relay
+
+// One canonical HTTP request per connection. Reject unknown framing before
+// forwarding any bytes. Only the body can contain arbitrary bytes.
+fn invalid() -> std.sys.IoError { std.sys.IoError { kind: .Invalid, path: "HTTP framing" } }
+
+fn header(fd: std.os.Fd, mut data: std.bytes.Bytes, deadline: u64) -> str needs { std.sys.Net, std.sys.Clock, std.sys.Poll } fails { std.sys.IoError } {
+    while data.len() < 1024 {
+        receive(fd, mut data, 1, deadline)?
+        let n = data.len()
+        let b = data.view_of()
+        if n >= 4 && b[n-4] == 13 && b[n-3] == 10 && b[n-2] == 13 && b[n-1] == 10 {
+            return data.to_str() ?? ""
+        }
+    }
+    fail invalid()
+}
+
+fn body_size(head: str, prefix: str) -> u64 fails { std.sys.IoError } {
+    if !head.starts_with(prefix) || head.len() <= prefix.len() + 4 { fail invalid() }
+    let n = std.num.parse_u64(head[prefix.len()..head.len()-4]) ?? 65537
+    if n > 65536 || head != "${prefix}${n}\r\n\r\n" { fail invalid() }
+    n
+}
+
+struct Request { data: std.bytes.Bytes, idempotent: bool }
+
+fn read_request(client: std.os.Fd, deadline: u64) -> Request needs { std.sys.Net, std.sys.Clock, std.sys.Poll } fails { std.sys.IoError } {
+    let data = std.bytes.Bytes.new()
+    let head = header(client, mut data, deadline)?
+    if head == "GET / HTTP/1.1\r\nHost: localhost\r\n\r\n" {
+        return Request { data, idempotent: true }
+    }
+    let size = body_size(head, "POST /test-idempotence HTTP/1.1\r\nHost: localhost\r\nContent-Length: ")?
+    let end = head.len() + size
+    while data.len() < end {
+        let left = end - data.len()
+        receive(client, mut data, left, deadline)?
+    }
+    Request { data, idempotent: false }
+}
+
+fn forward_response(upstream: std.os.Fd, client: std.os.Fd, mut attempt: bloodirection.Attempt, deadline: u64) needs { std.sys.Net, std.sys.Clock, std.sys.Poll } fails { std.sys.IoError } {
+    let data = std.bytes.Bytes.new()
+    let head = header(upstream, mut data, deadline)?
+    let left = body_size(head, "HTTP/1.1 200 OK\r\nContent-Length: ")?
+    // A failed write can still have reached the client.
+    attempt.response_started = true
+    write_all(client, data, deadline)?
+    while left > 0 {
+        data.clear()
+        receive(upstream, mut data, left, deadline)?
+        write_all(client, data, deadline)?
+        left -= data.len()
+    }
+}

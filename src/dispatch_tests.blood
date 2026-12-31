@@ -1,0 +1,26 @@
+namespace bloodirection
+
+// Record actual sends in order: 1 is primary, 2 is standby, 12 is failover.
+// Any unexpected third send fails the test instead of looping.
+@derive(Copy)
+struct Script {
+    calls: u64 = 0,
+    first: Exchange,
+    second: Exchange = Exchange.Complete,
+}
+
+fn scripted_send(mut script: Script, target: Target) -> Exchange {
+    let previous = script.calls
+    assert previous < 10
+    script.calls = previous * 10 + if target == .Primary { 1 } else { 2 }
+    if previous == 0 { script.first } else { script.second }
+}
+
+test "stop after the standby fails even with budget left" {
+    let ready = Backend { healthy: true, draining: false }
+    let read = Attempt { idempotent: true, possibly_sent: true, body_available: true, response_started: false, budget_left: true }
+    let failed = Exchange.Failed { attempt: read, transient: true, standby: ready }
+    let script = Script { first: failed, second: failed }
+    assert dispatch(ready, ready, mut script, scripted_send) == .BadGateway
+    assert script.calls == 12
+}
